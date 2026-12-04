@@ -85,6 +85,21 @@ class SoraPostParserTest {
         assertTrackedImage("", "data-sync-original")
     }
 
+    @Test
+    fun `tracked mp4 link becomes video`() {
+        val raw = "https://gita-pix.komica1.org/src/1796387165007.mp4"
+        val html = Jsoup.parse("""
+            <div class="post" id="r31324384"><div class="quote">test</div>
+            <a class="file-thumb" href="thumb_click.php?img=1796387165007.mp4&amp;url=https%3A%2F%2Fgita-pix.komica1.org%2Fsrc%2F1796387165007.mp4" data-expanded-image-url="$raw">
+            <img class="img sync-image" src="https://gita-pix.komica1.org/thumb/1796387165007s.jpg" data-sync-original="$raw"></a></div>
+        """.trimIndent())
+        val post = createParser().parse(
+            html.toResponseBody(),
+            Request.Builder().url("https://gita.komica1.org/00b/pixmicat.php?res=31324384#r31324384").build(),
+        )
+        assertEquals(Paragraph.VideoInfo(raw), post.content.filterIsInstance<Paragraph.VideoInfo>().single())
+    }
+
     private fun assertTrackedImage(linkAttribute: String, imageAttribute: String) {
         val raw = "https://gita-pix.komica1.org/src/1792303599669.png"
         val thumb = "https://gita-pix.komica1.org/thumb/1792303599669s.jpg"

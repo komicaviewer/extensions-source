@@ -169,6 +169,6 @@ fun String.isImageUrl(): Boolean {
 }
 
 fun String.isVideoUrl(): Boolean {
-    val videoExtensions = listOf(".webm")
+    val videoExtensions = listOf(".mp4", ".webm")
     return videoExtensions.any { lowercase().contains(it) }
 }
