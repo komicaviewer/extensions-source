@@ -1,0 +1,63 @@
+timeout: 1800s
+options:
+  logging: CLOUD_LOGGING_ONLY
+  substitutionOption: MUST_MATCH
+steps:
+  - id: verify-immutable-inputs
+    name: $_DOCKER_BUILDER_IMAGE
+    entrypoint: bash
+    env:
+      - DOCKER_BUILDER_IMAGE=$_DOCKER_BUILDER_IMAGE
+      - OPS_BASE_IMAGE=$_OPS_BASE_IMAGE
+      - JDK_BASE_IMAGE=$_JDK_BASE_IMAGE
+      - GH_SHA256=$_GH_SHA256
+      - ANDROID_COMMANDLINE_TOOLS_SHA256=$_ANDROID_COMMANDLINE_TOOLS_SHA256
+    args:
+      - -ceu
+      - |
+        require_digest() {
+          printf '%s' "$$2" | grep -Eq '@sha256:[0-9a-f]{64}$$' || {
+            echo "$$1 must be pinned by sha256 digest" >&2
+            exit 1
+          }
+        }
+        require_sha() {
+          printf '%s' "$$2" | grep -Eq '^[0-9a-f]{64}$$' || {
+            echo "$$1 must be a lowercase sha256" >&2
+            exit 1
+          }
+        }
+        require_digest _DOCKER_BUILDER_IMAGE "$$DOCKER_BUILDER_IMAGE"
+        require_digest _OPS_BASE_IMAGE "$$OPS_BASE_IMAGE"
+        require_digest _JDK_BASE_IMAGE "$$JDK_BASE_IMAGE"
+        require_sha _GH_SHA256 "$$GH_SHA256"
+        require_sha _ANDROID_COMMANDLINE_TOOLS_SHA256 "$$ANDROID_COMMANDLINE_TOOLS_SHA256"
+  - id: build-ops
+    name: $_DOCKER_BUILDER_IMAGE
+    args:
+      - build
+      - --build-arg
+      - BASE_IMAGE=$_OPS_BASE_IMAGE
+      - --build-arg
+      - GH_VERSION=$_GH_VERSION
+      - --build-arg
+      - GH_SHA256=$_GH_SHA256
+      - --tag
+      - $_OPS_IMAGE
+      - builders/ops
+  - id: build-android
+    name: $_DOCKER_BUILDER_IMAGE
+    args:
+      - build
+      - --build-arg
+      - BASE_IMAGE=$_JDK_BASE_IMAGE
+      - --build-arg
+      - ANDROID_COMMANDLINE_TOOLS_VERSION=$_ANDROID_COMMANDLINE_TOOLS_VERSION
+      - --build-arg
+      - ANDROID_COMMANDLINE_TOOLS_SHA256=$_ANDROID_COMMANDLINE_TOOLS_SHA256
+      - --tag
+      - $_ANDROID_IMAGE
+      - builders/android
+images:
+  - $_OPS_IMAGE
+  - $_ANDROID_IMAGE

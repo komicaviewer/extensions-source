@@ -268,15 +268,6 @@ class CloudBuildAutomationTest(unittest.TestCase):
             step.index("python3 /workspace/distribution/policy/admission_gate.py"),
         )
 
-    def test_pr_candidate_is_zero_secret_and_bounded(self):
-        config = (ROOT / "cloudbuild/pr-candidate.yaml").read_text(encoding="utf-8")
-        self.assertNotIn("secretEnv:", config)
-        self.assertNotIn("availableSecrets:", config)
-        self.assertIn("machineType: E2_STANDARD_2", config)
-        self.assertIn("timeout: 2700s", config)
-        self.assertIn("queueTtl: 600s", config)
-        self.assertNotIn("retry", config.lower())
-
     def test_publish_uses_secret_manager_and_short_lived_app_token(self):
         config = (ROOT / "cloudbuild/publish.yaml").read_text(encoding="utf-8")
         self.assertIn("availableSecrets:", config)

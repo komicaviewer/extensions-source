@@ -33,7 +33,6 @@ class ReleaseCatalogTest(unittest.TestCase):
             pins.extend(file_pins)
         self.assertEqual({expected_sha}, set(pins))
         for path in (
-            root / "cloudbuild/pr-candidate.yaml",
             root / "cloudbuild/publish.yaml",
             root / "README.md",
         ):

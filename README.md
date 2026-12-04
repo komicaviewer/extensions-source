@@ -106,16 +106,24 @@ NewsHub checkout 與 JitPack dependency 必須固定為 commit `7c2d23ec9ec27e16
 
 ## 使用 GCP Cloud Build 發布
 
-本 repository 不使用 GitHub Actions。GCP Cloud Build 同時負責零 secrets 的 PR candidate 與由 controller dispatch 的 release publication：
+本 repository 不使用 GitHub Actions。`cloudbuild/publish.yaml` 由 `release-catalog.json` 產生完整七 APK build，在不同 step 簽署每個 package，執行 distribution admission，再以短效 GitHub App installation token 建立並精確 head squash-merge distribution PR。
 
-- `cloudbuild/pr-candidate.yaml`：驗證單一精確 PR head，以 pinned NewsHub extension API 建置，產生暫時 test-signed APK，並將 candidate 與 SHA-256 manifest 寫入 private GCS bucket。它沒有 Secret Manager 或 `secretEnv` 宣告。
-- `cloudbuild/publish.yaml`：由 `release-catalog.json` 產生完整七 APK build，在不同 step 簽署每個 package，執行 distribution admission，再以短效 GitHub App installation token 建立並精確 head squash-merge distribution PR。
+沒有自動觸發。變更合併到 `main` 後，用該 merge commit 的完整 SHA 手動執行：
 
-`publish.yaml` 的 38 個 Secret Manager `versionName` 全部以 `_SECRET_PREFIX` 組成完整 secret ID。控制面的 trigger 必須顯式傳入 `newshub-extension-ops`；檔案內的 `REQUIRED_SECRET_PREFIX` 預設值刻意無法對應 production secret，避免直接 submit 時意外讀取其他 namespace。
+```bash
+gcloud builds triggers run newshub-extension-ops-publish --project=analog-marking-505217-n3 --region=asia-east1 --branch=main --substitutions=_SOURCE_SHA=<40 字元 SHA>
+```
 
-兩個 build 都固定使用 `E2_STANDARD_2`、10 分鐘 queue TTL、45／50 分鐘 hard timeout、有限 step timeout、`CLOUD_LOGGING_ONLY`，且不自動重試。Publication 只能在私有 controller 驗證 merge gate 寫入 GCS 的 exact squash-merge commit SHA 後，以 manual Cloud Build trigger dispatch。`_SOURCE_SHA` 不得從當下 branch HEAD 或 `$COMMIT_SHA` 推導；它不是 repository push trigger。
+`_SOURCE_SHA` 必須是精確 commit，不得用分支名稱推導。建置固定 `E2_STANDARD_2`、有限 timeout、`CLOUD_LOGGING_ONLY`，不自動重試。市場的 TUF timestamp 有效期 90 天，只有發版會延長。
 
-這些檔案只定義 build。Service accounts、buckets、triggers、secrets 與 IAM 由獨立的私有 IaC 管理。
+Trigger、服務帳號與 secrets 直接以 `gcloud` 管理，沒有 IaC。名稱保留歷史前綴 `newshub-extension-ops-`（secret 無法改名），以下都不可刪除：
+
+- `publisher-signing-bundle`、`newshub-app-signing-bundle`、四把 `tuf-*-key`
+- `ops-bundle`：名稱像維運用，實際是 NewsHub App 發版建立 GitHub Release 的憑證
+- `github-github-oauthtoken-915f9c`：Cloud Build 連接 GitHub 的授權
+- Artifact Registry `newshub-extension-ops-runtime`、state 與 build-logs bucket
+
+建置映像的定義在 `builders/`，以 `cloudbuild/bootstrap-builders.yaml` 重建；映像以 digest 固定，更新後要改 trigger 的 `_OPS_BUILDER_IMAGE`／`_ANDROID_BUILDER_IMAGE`。
 
 簽署流程拆成七個 Cloud Build steps。每個 step 只取得該 bundle 的 `SIGNING_KEY_B64`、`KEY_STORE_PASSWORD`、`KEY_ALIAS`、`KEY_PASSWORD` 與 `SIGNING_CERT_SHA256`。Unsigned build 不取得 signing 或 GitHub credential。專用 publisher service account 可讀取這些 secrets，因此絕對不能供 PR build 使用。
 
