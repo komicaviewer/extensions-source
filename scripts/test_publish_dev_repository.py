@@ -5,9 +5,14 @@ import datetime as dt
 import hashlib
 import json
 import subprocess
+import unittest
 from pathlib import Path
 
-import pytest
+try:
+    import pytest
+except ModuleNotFoundError as error:
+    # The release builder has no pytest; unittest discovery must skip this module, not fail on import.
+    raise unittest.SkipTest("pytest is not installed") from error
 
 import publish_dev_repository as dev
 from release_catalog import artifact_name, load_catalog, releases_by_module
