@@ -146,6 +146,19 @@ class SourceHostContractTest(unittest.TestCase):
         self.assertEqual(self.contract["_catalogSources"][twocat["id"]]["policyHash"],
                          policy_sha256(twocat))
 
+    def test_ptt_image_hosts_are_authorized_only_for_resources(self) -> None:
+        ptt = next(source for source in self.contract["sources"]
+                   if source["id"] == "tw.kevinzhang.newshub.extension.ptt")
+        policy = network_policy(ptt)
+        for host in ("i.mopix.cc", "i.meee.com.tw", "i.urusai.cc", "pbs.twimg.com"):
+            self.assertIn(host, policy["resource"]["exactHosts"])
+            for rule in policy["request"]["rules"]:
+                self.assertNotIn(host, rule["exactHosts"])
+            self.assertNotIn(host, policy["auth"]["exactHosts"])
+            self.assertNotIn(host, policy["external"]["exactHosts"])
+        self.assertEqual(self.contract["_catalogSources"][ptt["id"]]["policyHash"],
+                         policy_sha256(ptt))
+
     def test_resource_or_external_literal_never_becomes_request_authority(self) -> None:
         changed = copy.deepcopy(self.contract)
         gamer = next(
