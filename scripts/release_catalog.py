@@ -242,7 +242,7 @@ def artifact_name(release: dict, version_name: str) -> str:
     return release["artifactName"].format(versionName=version_name)
 
 
-def gradle_tasks(catalog: dict) -> list[str]:
+def gradle_tasks(catalog: dict, assemble: list[str] | None = None) -> list[str]:
     result: list[str] = []
     seen: set[str] = set()
     for release in catalog["releases"]:
@@ -250,7 +250,7 @@ def gradle_tasks(catalog: dict) -> list[str]:
             if source["testTask"] not in seen:
                 result.append(source["testTask"])
                 seen.add(source["testTask"])
-        if release["assembleTask"] not in seen:
+        if (assemble is None or release["module"] in assemble) and release["assembleTask"] not in seen:
             result.append(release["assembleTask"])
             seen.add(release["assembleTask"])
     return result
@@ -261,7 +261,8 @@ def main() -> None:
     parser.add_argument("--catalog", default=str(DEFAULT_CATALOG_PATH))
     subparsers = parser.add_subparsers(dest="command", required=True)
     subparsers.add_parser("validate")
-    subparsers.add_parser("gradle-tasks")
+    gradle_parser = subparsers.add_parser("gradle-tasks")
+    gradle_parser.add_argument("--assemble", nargs="*")
     subparsers.add_parser("artifact-rows")
     artifact_parser = subparsers.add_parser("artifact-name")
     artifact_parser.add_argument("module")
@@ -275,7 +276,7 @@ def main() -> None:
             f"Sources={sum(len(r['sources']) for r in catalog['releases'])}",
         )
     elif args.command == "gradle-tasks":
-        print("\n".join(gradle_tasks(catalog)))
+        print("\n".join(gradle_tasks(catalog, args.assemble)))
     elif args.command == "artifact-rows":
         for release in catalog["releases"]:
             print("\t".join((release["module"], release["apkOutput"])))
