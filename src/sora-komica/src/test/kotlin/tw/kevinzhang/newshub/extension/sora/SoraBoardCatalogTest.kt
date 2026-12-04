@@ -10,8 +10,8 @@ class SoraBoardCatalogTest {
     fun `catalog preserves supported Sora board identity and order`() {
         assertEquals(
             listOf(
-                "綜合" to "https://gita.komica1.org/00b/pixmicat.php",
-                "新番捏他" to "https://gaia.komica1.org/79/pixmicat.php",
+                "綜合" to "https://gaia.komica1.org/00b/pixmicat.php",
+                "新番捏他" to "https://gaia.komica1.org/00b/pixmicat2.php?c=%E6%96%B0%E7%95%AA%E6%8D%8F%E4%BB%96",
                 "四格" to "https://gaia.komica1.org/42/pixmicat.php",
                 "女性角色" to "https://gaia.komica1.org/19/pixmicat.php",
                 "男性角色" to "https://gaia.komica1.org/38/pixmicat.php",
@@ -58,5 +58,29 @@ class SoraBoardCatalogTest {
                 it.url.contains("acgspace.wsfun.com") || it.url.contains("gzone-anime.info")
             },
         )
+    }
+
+    @Test
+    fun `subscriptions saved with a moved board url resolve to the current board`() {
+        assertEquals(
+            "https://gaia.komica1.org/00b/pixmicat.php",
+            SoraBoardCatalog.findByUrl("https://gita.komica1.org/00b/pixmicat.php").url,
+        )
+        assertEquals(
+            "新番捏他",
+            SoraBoardCatalog.findByUrl("https://gaia.komica1.org/79/pixmicat.php").name,
+        )
+    }
+
+    @Test
+    fun `thread urls saved on the old 綜合 host move to the current host`() {
+        assertEquals(
+            "https://gaia.komica1.org/00b/pixmicat.php?res=31199820#r31199821",
+            SoraBoardCatalog.currentThreadUrl(
+                "https://gita.komica1.org/00b/pixmicat.php?res=31199820#r31199821",
+            ),
+        )
+        val other = "https://gaia.komica1.org/42/pixmicat.php?res=1"
+        assertEquals(other, SoraBoardCatalog.currentThreadUrl(other))
     }
 }

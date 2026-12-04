@@ -1,6 +1,7 @@
 package tw.kevinzhang.newshub.extension.sora.komica.request
 
 import okhttp3.HttpUrl.Companion.toHttpUrl
+import okhttp3.Request
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -40,5 +41,17 @@ class SoraRequestBuilderTest {
             "https://example.org/board/pixmicat.php?res=12345#r67890",
             request.url.toString(),
         )
+    }
+
+    @Test
+    fun `threads listed from a category view link to the plain board thread`() {
+        val category = "https://gaia.komica1.org/00b/pixmicat2.php?c=abc&page_num=2".toHttpUrl()
+        val base = SoraThreadSummariesRequestParser()
+            .req(Request.Builder().url(category).build())
+            .baseUrl()
+
+        val thread = SoraThreadRequestBuilder().setUrl(base).setRes("123").build()
+
+        assertEquals("https://gaia.komica1.org/00b/pixmicat.php?res=123", thread.url.toString())
     }
 }
