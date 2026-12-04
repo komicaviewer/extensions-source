@@ -1,7 +1,7 @@
 ext {
     set("bundleName", "NewsHub: Komica")
-    set("bundleVersionCode", 12)
-    set("bundleVersionName", "0.3.9")
+    set("bundleVersionCode", 13)
+    set("bundleVersionName", "0.3.10")
 }
 apply(from = "$rootDir/bundle.gradle")
 
