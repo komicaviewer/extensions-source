@@ -190,7 +190,7 @@
           "policyVersion": 2,
           "exactHosts": ["2cat.org", "2cat.uk"],
           "namedCapabilities": ["external_link", "resource_read"],
-          "policyHash": "f01538a6417e0632004f3a08c6cc1800e9acc84be0dc261ecf98195633a0ec42"
+          "policyHash": "3f76262f9bbbf4193a8405adda91d715437b3802088caa76f6948e38338f64c4"
         },
         {
           "module": "sora-komica2",

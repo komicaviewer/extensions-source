@@ -345,7 +345,7 @@
           ]
         },
         "resource": {
-          "exactHttpsHosts": ["2cat.org", "2cat.uk"],
+          "exactHttpsHosts": ["2cat.org", "2cat.uk", "img.2cat.uk"],
           "dynamicFromContent": true,
           "evidence": ["src/twocat-komica2/src/main/kotlin/tw/kevinzhang/newshub/extension/twocat/komica2/Komica2TwocatSource.kt"]
         },

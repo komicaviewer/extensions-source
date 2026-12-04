@@ -73,6 +73,7 @@ internal class PixmicatPostParser(
     }
 
     private fun setPicture(source: Element, host: String) {
+        addScriptFilledPictures(source)
         source.select("a").forEach { link ->
             val href = link.attr("href")
             val img = link.selectFirst("img.img")
@@ -102,6 +103,22 @@ internal class PixmicatPostParser(
                 }
             }
 
+        }
+    }
+
+    /**
+     * Gated boards leave `href="#"` and a placeholder image for the site script to fill in, keeping
+     * only the filename in `title`. The page itself is served under a decoy path, so the board slug
+     * comes from the post's own report link. Only the thumbnail is derivable: the original sits
+     * behind a viewer page, so the thumbnail also stands in as the raw image.
+     */
+    private fun addScriptFilledPictures(source: Element) {
+        val slug = source.selectFirst("a.report-btn[href^=/]")?.attr("href")?.split('/')?.get(1) ?: return
+        source.select("a.imglink[href=#][title]").forEach { link ->
+            val name = link.attr("title").substringBeforeLast('.')
+            if (name.isEmpty()) return@forEach
+            val thumbnail = "https://img.2cat.uk/$slug/thumb/${name}s.jpg"
+            builder.addContent(Paragraph.ImageInfo(thumbnail, thumbnail))
         }
     }
 }
