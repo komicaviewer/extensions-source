@@ -2,6 +2,7 @@ package tw.kevinzhang.newshub.extension.ptt
 
 import org.jsoup.Jsoup
 import tw.kevinzhang.extension_api.model.Board
+import tw.kevinzhang.extension_api.model.BoardCatalogInfo
 import tw.kevinzhang.extension_api.model.BoardPage
 import tw.kevinzhang.extension_api.model.BoardPageRequest
 
@@ -35,7 +36,8 @@ internal object PttBoardCatalog {
         require(offset >= 0) { "Invalid board page token: ${request.pageToken}" }
         val items = matches.drop(offset).take(request.pageSize)
         val next = (offset + items.size).takeIf { it < matches.size }?.toString()
-        return BoardPage(items, next)
+        // Host 以回傳的 epoch 確認目錄屬於目前的登入情境；缺少時會被視為舊版套件。
+        return BoardPage(items, next, BoardCatalogInfo(contextEpoch = request.contextEpoch))
     }
 
     fun exactBoard(name: String): Board = board(name, "PTT 看板")

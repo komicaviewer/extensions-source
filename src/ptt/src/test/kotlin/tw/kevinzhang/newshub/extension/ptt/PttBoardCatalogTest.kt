@@ -32,5 +32,11 @@ class PttBoardCatalogTest {
         assertTrue(!PttBoardCatalog.isBoardPage("<title>404</title>", "Stock"))
     }
 
+    @Test fun `catalog echoes the host context epoch`() {
+        val page = PttBoardCatalog.page(BoardPageRequest(contextEpoch = "epoch-1"), popular)
+
+        assertEquals("epoch-1", page.catalogInfo?.contextEpoch)
+    }
+
     private fun fixture(name: String): String = requireNotNull(javaClass.getResource("/ptt/$name")).readText()
 }
