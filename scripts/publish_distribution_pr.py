@@ -143,7 +143,8 @@ def publish(repo: Path, repository: str, token_file: Path, build_id: str, source
     try:
         _api(repository, token, "DELETE", f"/git/refs/heads/{branch}")
     except urllib.error.HTTPError as exc:
-        if exc.code != 422:
+        # The destination deletes merged branches itself, so the ref may already be gone.
+        if exc.code not in (404, 422):
             raise
     return str(number)
 
