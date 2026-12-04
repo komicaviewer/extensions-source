@@ -378,7 +378,7 @@
           ]
         },
         "resource": {
-          "exactHttpsHosts": ["2cat.org", "2cat.uk", "komica1.org"],
+          "exactHttpsHosts": ["2cat.org", "2cat.uk", "komica1.org", "p.2nyan.org"],
           "dynamicFromContent": true,
           "evidence": ["src/sora-komica2/src/main/kotlin/tw/kevinzhang/newshub/extension/sora/komica2/Komica2SoraSource.kt"]
         },

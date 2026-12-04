@@ -121,6 +121,19 @@ class SourceHostContractTest(unittest.TestCase):
         self.assertEqual(self.contract["_catalogSources"][sora["id"]]["policyHash"],
                          policy_sha256(sora))
 
+    def test_komica2_sora_image_hosts_are_authorized_only_for_resources(self) -> None:
+        sora = next(source for source in self.contract["sources"]
+                    if source["id"] == "tw.kevinzhang.komica2.sora")
+        policy = network_policy(sora)
+        host = "p.2nyan.org"
+        self.assertIn(host, policy["resource"]["exactHosts"])
+        for rule in policy["request"]["rules"]:
+            self.assertNotIn(host, rule["exactHosts"])
+        self.assertNotIn(host, policy["auth"]["exactHosts"])
+        self.assertNotIn(host, policy["external"]["exactHosts"])
+        self.assertEqual(self.contract["_catalogSources"][sora["id"]]["policyHash"],
+                         policy_sha256(sora))
+
     def test_komica2_twocat_image_host_is_authorized_only_for_resources(self) -> None:
         twocat = next(source for source in self.contract["sources"]
                       if source["id"] == "tw.kevinzhang.komica2.twocat")

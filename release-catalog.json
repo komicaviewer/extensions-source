@@ -202,7 +202,7 @@
           "policyVersion": 2,
           "exactHosts": ["2cat.org", "2cat.uk"],
           "namedCapabilities": ["external_link", "resource_read"],
-          "policyHash": "2e9f6788904a5f7546292b947af18d65569e2b4152c2a1b0f4aa2952e71da70f"
+          "policyHash": "f535aa17e6feae77e4dc671123ed80495fbff458f5456b765182b5c39dc7d1a9"
         },
         {
           "module": "zawarudo-komica2",
