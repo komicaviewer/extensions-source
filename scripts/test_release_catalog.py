@@ -15,7 +15,7 @@ from release_catalog import gradle_tasks, load_catalog
 class ReleaseCatalogTest(unittest.TestCase):
     def test_all_extension_api_dependencies_use_exact_isolated_service_protocol_pin(self):
         root = Path(__file__).resolve().parents[1]
-        expected_sha = "94d53555a95065aa23186dafbd6aadca798706ed"
+        expected_sha = "ce58db04e46377f628af9dcd5e53ddae918d386f"
         dependency_files = (
             root / "shared/broker-http/build.gradle",
             root / "common.gradle",
@@ -41,6 +41,7 @@ class ReleaseCatalogTest(unittest.TestCase):
             "53d421492614c13e2a5984" + "b4991513d993d44246",
             "3d63cb87eeff9ab799152db" + "0034ab3512656d83c",
             "7c2d23ec9ec27e161a1a70" + "fca84c9da00d9763cd",
+            "94d53555a95065aa23186" + "dafbd6aadca798706ed",
         }
         stale_paths = []
         for path in root.rglob("*"):
