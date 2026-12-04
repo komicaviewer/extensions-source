@@ -24,8 +24,8 @@ class HisoParserTest {
         assertEquals(listOf(3, 0), posts.map { it.replies })
 
         val firstImage = posts.first().content.filterIsInstance<Paragraph.ImageInfo>().single()
-        assertEquals("https://p.2cat.org/hiso/thumb/101s.jpg", firstImage.thumb)
-        assertEquals("https://p.2cat.org/hiso/src/101.jpg", firstImage.raw)
+        assertEquals("https://2cat.org/hiso/thumb/101s.jpg", firstImage.thumb)
+        assertEquals("https://2cat.org/hiso/src/101.jpg", firstImage.raw)
         assertTrue(posts.first().content.filterIsInstance<Paragraph.ImageInfo>().none { it.thumb == "/share/theme/white.png" })
     }
 

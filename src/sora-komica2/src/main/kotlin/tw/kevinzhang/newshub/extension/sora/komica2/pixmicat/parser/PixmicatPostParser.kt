@@ -129,11 +129,13 @@ fun Element.installThreadTag(): Element {
 }
 
 fun String.normalizeUrl(): String {
-    return when {
+    val url = when {
         startsWith("//") -> "https:$this"
         startsWith("http://") || startsWith("https://") -> this
         else -> this
     }
+    // p.2cat.org only 301-redirects to 2cat.org, and the Host does not follow resource redirects.
+    return url.replaceFirst("https://p.2cat.org/", "https://2cat.org/")
 }
 
 fun String.isImageUrl(): Boolean {
