@@ -318,10 +318,11 @@ class CloudBuildAutomationTest(unittest.TestCase):
         self.assertNotIn("GITHUB_APP_ID,", config)
         self.assertNotIn("GITHUB_APP_PRIVATE_KEY]", config)
 
-    def test_publish_requires_controller_supplied_exact_merge_commit(self):
+    def test_publish_builds_the_triggering_commit_and_defaults_to_a_release(self):
         config = (ROOT / "cloudbuild/publish.yaml").read_text(encoding="utf-8")
-        self.assertIn("_SOURCE_SHA: REQUIRED_EXACT_MERGE_COMMIT_SHA", config)
-        self.assertNotIn("_SOURCE_SHA: $COMMIT_SHA", config)
+        self.assertIn("_SOURCE_SHA: $COMMIT_SHA", config)
+        self.assertIn("_RENEW_ONLY: 'false'", config)
+        self.assertIn('[[ "$${SOURCE_SHA}" =~ ^[0-9a-f]{40}$ ]]', config)
 
     def test_repository_has_no_active_github_action_workflow(self):
         workflows = ROOT / ".github/workflows"

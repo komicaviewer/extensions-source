@@ -106,15 +106,22 @@ NewsHub checkout 與 JitPack dependency 必須固定為 commit `7c2d23ec9ec27e16
 
 ## 使用 GCP Cloud Build 發布
 
-本 repository 不使用 GitHub Actions。`cloudbuild/publish.yaml` 由 `release-catalog.json` 產生完整七 APK build，在不同 step 簽署每個 package，執行 distribution admission，再以短效 GitHub App installation token 建立並精確 head squash-merge distribution PR。
+本 repository 不使用 GitHub Actions。合併進 `main` 就是發布：`cloudbuild/publish.yaml` 比對各套件的 `versionCode` 與市場 `index.json`，只建置、簽署升版的套件，其餘沿用市場現有的 APK，簽章後的 metadata 一律涵蓋全部套件。最後以短效 GitHub App installation token 建立並精確 head squash-merge distribution PR。
 
-沒有自動觸發。變更合併到 `main` 後，用該 merge commit 的完整 SHA 手動執行：
+- 沒有套件升版就直接結束。改了程式但沒升版**不會發布，也不會跑測試**；共用模組的修改要把受影響的套件都升版。
+- 市場沒有的套件視為升版；`versionCode` 倒退會失敗。
+- 只發布 `main` 最新的 commit：舊的建置開頭與開 PR 前各查一次，落後就結束，由新的建置接手。commit 訊息不要帶 `[skip ci]`，否則沒有建置接手。續簽遇到 `main` 前進會直接失敗，重跑即可。
+- 網路政策有變時，destination 的政策要先合併，否則建置失敗。
+- 失敗不會主動通知。
+- 建置固定 `E2_STANDARD_2`、有限 timeout、`CLOUD_LOGGING_ONLY`，不自動重試。
+
+**簽章續期要手動做。** 市場的 TUF timestamp 有效期 90 天，每次發布或續簽才延長；過期後發布流程驗不過現有 metadata，無法自行恢復。不建置任何 APK、只重簽 metadata：
 
 ```bash
-gcloud builds triggers run newshub-extension-ops-publish --project=analog-marking-505217-n3 --region=asia-east1 --branch=main --substitutions=_SOURCE_SHA=<40 字元 SHA>
+gcloud builds triggers run newshub-extension-ops-publish --project=analog-marking-505217-n3 --region=asia-east1 --branch=main --substitutions=_RENEW_ONLY=true
 ```
 
-`_SOURCE_SHA` 必須是精確 commit，不得用分支名稱推導。建置固定 `E2_STANDARD_2`、有限 timeout、`CLOUD_LOGGING_ONLY`，不自動重試。市場的 TUF timestamp 有效期 90 天，只有發版會延長。
+到期日在市場的 [`metadata/timestamp.json`](https://github.com/komicaviewer/extensions/blob/main/metadata/timestamp.json)。
 
 Trigger、服務帳號與 secrets 直接以 `gcloud` 管理，沒有 IaC。名稱保留歷史前綴 `newshub-extension-ops-`（secret 無法改名），以下都不可刪除：
 
