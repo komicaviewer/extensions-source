@@ -4,6 +4,17 @@ apply plugin: 'kotlin-android'
 assert extName != null : "extName is not set in build.gradle.kts"
 assert extVersionCode != null : "extVersionCode is not set in build.gradle.kts"
 
+// 與 bundle.gradle 一致：dev Host 使用 package 後綴與獨立的綁定權限。
+def newshubEnv = (findProperty('newshubEnv') ?: 'prod').toString()
+def newshubEnvironments = [
+    prod: [suffix: '', bindPermission: 'tw.kevinzhang.newshub.permission.BIND_EXTENSION'],
+    dev : [suffix: '.debug', bindPermission: 'tw.kevinzhang.newshub.debug.permission.BIND_EXTENSION'],
+]
+if (!newshubEnvironments.containsKey(newshubEnv)) {
+    throw new GradleException("Unknown newshubEnv '${newshubEnv}'; expected one of ${newshubEnvironments.keySet()}")
+}
+def newshubEnvConfig = newshubEnvironments[newshubEnv]
+
 android {
     compileSdk 34
     namespace "tw.kevinzhang.newshub.extension.${project.name.replace('-', '_')}"
@@ -14,9 +25,11 @@ android {
         targetSdk 34
         versionCode extVersionCode
         versionName extVersionName ?: "1.0"
+        applicationIdSuffix newshubEnvConfig.suffix
 
         manifestPlaceholders = [
             extName : extName,
+            newshubBindPermission: newshubEnvConfig.bindPermission,
         ]
     }
 
