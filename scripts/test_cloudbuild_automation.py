@@ -199,6 +199,37 @@ class CloudBuildAutomationTest(unittest.TestCase):
         build = config[end:config.index("- id: materialize-publisher-signing-bundle")]
         self.assertIn("waitFor: [preflight-distribution-policy]", build)
 
+    def test_publish_succeeds_when_github_already_deleted_the_merged_branch(self):
+        import urllib.error
+
+        with tempfile.TemporaryDirectory() as temp:
+            token_file = Path(temp) / "token"
+            token_file.write_text("installation-token")
+
+            def fake_git(_repo, *args, **_kwargs):
+                if args[:3] == ("diff", "--cached", "--name-only"):
+                    return "index.json"
+                if args[:2] == ("rev-parse", "HEAD"):
+                    return "d" * 40
+                return ""
+
+            def fake_api(_repository, _token, method, route, payload=None):
+                if method == "POST" and route == "/pulls":
+                    return {"number": 32}
+                if method == "PUT":
+                    return {"merged": True}
+                if method == "DELETE":
+                    raise urllib.error.HTTPError(route, 404, "Not Found", {}, None)
+                return {}
+
+            with mock.patch.object(publish_distribution_pr, "_git", side_effect=fake_git), mock.patch.object(
+                publish_distribution_pr, "_api", side_effect=fake_api
+            ):
+                result = publish_distribution_pr.publish(
+                    Path(temp), "komicaviewer/extensions", token_file, "build-12345678", "a" * 40
+                )
+        self.assertEqual("32", result)
+
     def test_distribution_status_is_exact_head_after_admission_and_before_merge(self):
         with tempfile.TemporaryDirectory() as temp:
             directory = Path(temp)
