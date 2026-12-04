@@ -281,3 +281,56 @@ def test_expiries_follow_dev_durations(tmp_path, tool_readers):
     assert expires("1.targets.json") - NOW == dt.timedelta(days=90)
     assert expires("1.snapshot.json") - NOW == dt.timedelta(days=90)
     assert expires("timestamp.json") - NOW == dt.timedelta(days=30)
+
+
+def test_publish_writes_plain_index_matching_signed_targets(tmp_path, tool_readers):
+    keys, out = tmp_path / "keys", tmp_path / "out"
+    dev.init_repository(out, keys, now=NOW)
+    publish([make_apk(tmp_path / "apks", tool_readers, module) for module in ("ptt", "gamer")], out, keys)
+    publish([make_apk(tmp_path / "apks2", tool_readers, "ptt", version="1.0.1", code=2)], out, keys,
+            now=NOW + dt.timedelta(hours=1))
+
+    index = load(out / "index.json")
+    assert load(out / "index.min.json") == index
+    assert [item["pkg"] for item in index] == sorted(
+        RELEASES[module]["package"] + ".debug" for module in ("ptt", "gamer")
+    )
+    ptt = next(item for item in index if item["pkg"] == RELEASES["ptt"]["package"] + ".debug")
+    assert set(ptt) == {
+        "pkg", "name", "versionCode", "versionName", "lang", "apkName", "iconName", "sha256", "sources",
+    }
+    assert (ptt["versionCode"], ptt["versionName"]) == (2, "1.0.1")
+    assert ptt["apkName"] == artifact_name(RELEASES["ptt"], "1.0.1")
+    assert ptt["iconName"] == RELEASES["ptt"]["icon"]["name"]
+    assert all(set(source) == {"id", "name", "lang", "baseUrl"} for source in ptt["sources"])
+    assert {path.name for path in (out / "apk").iterdir()} == {item["apkName"] for item in index}
+    for item in index:
+        assert hashlib.sha256((out / "apk" / item["apkName"]).read_bytes()).hexdigest() == item["sha256"]
+    assert {path.name for path in (out / "icon").iterdir()} == {item["iconName"] for item in index}
+    repo = load(out / "repo.json")
+    assert repo["baseUrl"] == dev.DEV_BASE_URL
+    assert repo["signingKeyFingerprint"] == dev.DEV_DEBUG_CERT_SHA256
+
+
+def test_index_only_rebuilds_plain_index_without_keys(tmp_path, tool_readers):
+    keys, out = tmp_path / "keys", tmp_path / "out"
+    dev.init_repository(out, keys, now=NOW)
+    publish([make_apk(tmp_path / "apks", tool_readers, "ptt")], out, keys)
+    for name in ("repo.json", "index.json", "index.min.json"):
+        (out / name).unlink()
+    timestamp = (out / "metadata" / "timestamp.json").read_bytes()
+
+    assert [item["pkg"] for item in dev.write_plain_index(out)] == [RELEASES["ptt"]["package"] + ".debug"]
+    assert (out / "index.min.json").is_file() and (out / "repo.json").is_file()
+    assert (out / "metadata" / "timestamp.json").read_bytes() == timestamp
+
+
+def test_plain_index_rejects_apk_that_differs_from_signed_target(tmp_path, tool_readers):
+    keys, out = tmp_path / "keys", tmp_path / "out"
+    dev.init_repository(out, keys, now=NOW)
+    apk = make_apk(tmp_path / "apks", tool_readers, "ptt")
+    publish([apk], out, keys)
+    (out / "targets" / "apk" / apk.name).write_bytes(b"tampered")
+
+    with pytest.raises(ValueError, match="signed target"):
+        dev.write_plain_index(out)
