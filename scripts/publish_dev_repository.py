@@ -4,6 +4,11 @@
 The `.debug` Host embeds the dev root written by ``--init`` and verifies this
 repository exactly like production, so every publish advances the
 timestamp/snapshot/targets versions and keeps packages that were not rebuilt.
+
+Every publish also rewrites the plain index (``repo.json``, ``index.json``,
+``index.min.json``, ``apk/``, ``icon/``) from the signed targets, in the same
+layout as the production branch, for Hosts that read the plain index.
+``--index-only`` rebuilds it from the published targets without signing.
 """
 from __future__ import annotations
 
@@ -30,6 +35,7 @@ DEV_DEBUG_CERT_SHA256 = "5d8d88556c9b3b5f56847637aea4a4395161e46cb1a05a6047795b8
 DEV_PACKAGE_SUFFIX = ".debug"
 THRESHOLDS = {"root": 2, "targets": 2, "snapshot": 1, "timestamp": 1}
 EXPIRY_DAYS = {"root": 365, "targets": 90, "snapshot": 90, "timestamp": 30}
+DEV_BASE_URL = "https://raw.githubusercontent.com/komicaviewer/extensions/dev"
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
 
@@ -239,21 +245,95 @@ def publish(
         stale = output / "targets" / path
         if stale.parent == apk_dir:
             stale.unlink(missing_ok=True)
+    write_plain_index(output, catalog)
     _print_root(root_path)
     print(f"dev metadata version: {version}")
     return metadata / "timestamp.json"
+
+
+def _json_bytes(value, **kwargs) -> bytes:
+    return (json.dumps(value, ensure_ascii=False, **kwargs) + "\n").encode("utf-8")
+
+
+def write_plain_index(output: Path, catalog: dict | None = None) -> list[dict]:
+    """Rebuild the plain index and its apk/ and icon/ files from the published signed targets."""
+    metadata = output / "metadata"
+    if not (metadata / "timestamp.json").is_file():
+        raise ValueError(f"dev repository has no published targets: {metadata}")
+    catalog = catalog or load_catalog()
+    releases = releases_by_module(catalog)
+    _, targets = _existing_state(metadata)
+    extensions, apks, icons = [], {}, {}
+    for path, entry in targets.items():
+        name = Path(path).name
+        source = output / "targets" / "apk" / name
+        value = source.read_bytes() if source.is_file() else b""
+        if hashlib.sha256(value).hexdigest() != entry["hashes"]["sha256"]:
+            raise ValueError(f"published APK does not match its signed target: {path}")
+        release = releases[module_from_apk_name(name, catalog)]
+        custom = entry["custom"]
+        release_metadata = metadata_for_release(catalog, release)
+        extensions.append({
+            "pkg": custom["packageName"],
+            "name": release_metadata["name"],
+            "versionCode": custom["versionCode"],
+            "versionName": custom["versionName"],
+            "lang": custom["lang"],
+            "apkName": name,
+            "iconName": release["icon"]["name"],
+            "sha256": entry["hashes"]["sha256"],
+            "sources": [
+                {key: item[key] for key in ("id", "name", "lang", "baseUrl")}
+                for item in release_metadata["sources"]
+            ],
+        })
+        apks[name] = source
+        icons[release["icon"]["name"]] = Path(catalog["_root"]) / release["icon"]["source"]
+    extensions.sort(key=lambda item: item["pkg"])
+
+    for directory, files in (("apk", apks), ("icon", icons)):
+        target = output / directory
+        target.mkdir(exist_ok=True)
+        for name, source in files.items():
+            _write(target / name, source.read_bytes())
+        for stale in target.iterdir():
+            if stale.name not in files:
+                stale.unlink()
+    repository = catalog["repository"]
+    _write(output / "repo.json", _json_bytes({
+        "name": f"{repository['name']} (dev)",
+        "iconUrl": repository["iconUrl"],
+        "description": repository["description"],
+        "baseUrl": DEV_BASE_URL,
+        "website": repository["website"],
+        "signingKeyFingerprint": DEV_DEBUG_CERT_SHA256,
+    }, indent=2))
+    _write(output / "index.json", _json_bytes(extensions, indent=2))
+    _write(output / "index.min.json", _json_bytes(extensions, separators=(",", ":")))
+    print(f"dev plain index: {len(extensions)} extensions")
+    return extensions
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("apks", nargs="*", type=Path)
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--keys", type=Path, required=True)
+    parser.add_argument("--keys", type=Path)
     parser.add_argument("--init", action="store_true")
+    parser.add_argument("--index-only", action="store_true",
+                        help="rebuild the plain index from the published targets without signing")
     parser.add_argument("--aapt", default=os.environ.get("AAPT"))
     parser.add_argument("--apksigner", default=os.environ.get("APKSIGNER"))
     args = parser.parse_args()
-    output, keys_dir = args.output.expanduser().resolve(), args.keys.expanduser().resolve()
+    output = args.output.expanduser().resolve()
+    if args.index_only:
+        if args.init or args.apks:
+            parser.error("--index-only takes no APKs and no --init")
+        write_plain_index(output)
+        return
+    if args.keys is None:
+        parser.error("--keys is required unless --index-only is given")
+    keys_dir = args.keys.expanduser().resolve()
     if not args.init and not args.apks:
         parser.error("APK paths are required unless --init is given")
     if args.init:
