@@ -14,8 +14,9 @@ internal object SoraBoardCatalog {
 
     val boards: List<Board> = listOf(
         // 連線板
-        board("綜合", "https://gita.komica1.org/00b/pixmicat.php"),
-        board("新番捏他", "https://gaia.komica1.org/79/pixmicat.php"),
+        board("綜合", "https://gaia.komica1.org/00b/pixmicat.php"),
+        // 已併入綜合板，只剩分類檢視
+        board("新番捏他", "https://gaia.komica1.org/00b/pixmicat2.php?c=%E6%96%B0%E7%95%AA%E6%8D%8F%E4%BB%96"),
 
         // 本地版
         board("四格", "https://gaia.komica1.org/42/pixmicat.php"),
@@ -93,5 +94,22 @@ internal object SoraBoardCatalog {
         name = name,
     )
 
-    fun findByUrl(url: String): Board = boards.first { it.url == url }
+    // 訂閱以看板網址保存，搬家的看板要讓舊網址繼續可用
+    private val movedBoards = mapOf(
+        "https://gita.komica1.org/00b/pixmicat.php" to "綜合",
+        "https://gaia.komica1.org/79/pixmicat.php" to "新番捏他",
+    )
+
+    fun findByUrl(url: String): Board {
+        val movedName = movedBoards[url]
+        return boards.first { it.url == url || it.name == movedName }
+    }
+
+    /** 綜合板換主機後討論串編號不變，已保存的討論串網址只需換主機。 */
+    fun currentThreadUrl(url: String): String =
+        if (url.startsWith("https://gita.komica1.org/00b/")) {
+            url.replaceFirst("//gita.", "//gaia.")
+        } else {
+            url
+        }
 }

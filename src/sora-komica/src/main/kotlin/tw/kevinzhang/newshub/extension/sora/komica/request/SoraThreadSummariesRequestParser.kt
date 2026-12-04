@@ -16,6 +16,7 @@ internal class SoraThreadSummariesRequestParser {
         return req.url.newBuilder()
             .removeFilename()
             .removeAllQueryParameters("page_num")
+            .removeAllQueryParameters("c")
             .build()
     }
 }

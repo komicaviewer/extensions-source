@@ -20,7 +20,7 @@ class SoraSource : SessionAwareSource {
     override val id = SoraBoardCatalog.SOURCE_ID
     override val name = "Sora"
     override val language = "zh-TW"
-    override val version = 5
+    override val version = 6
     override val iconUrl: String = "https://komica1.org/favicon.ico"
     override val supportsCommentPagination = false
     override val alwaysUseRawImage = true
@@ -74,7 +74,7 @@ class SoraSource : SessionAwareSource {
 
     override suspend fun getThread(summary: ThreadSummary): Thread {
         SoraBoardCatalog.findByUrl(summary.boardUrl)
-        val req = SoraFactory().createThreadRequestBuilder(summary.id.toHttpUrl()).build()
+        val req = SoraFactory().createThreadRequestBuilder(SoraBoardCatalog.currentThreadUrl(summary.id).toHttpUrl()).build()
 
         val response = client.newCall(req).await()
         response.requireSourceSuccess()
