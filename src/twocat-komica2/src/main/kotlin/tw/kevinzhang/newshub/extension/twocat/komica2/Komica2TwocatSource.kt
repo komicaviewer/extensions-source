@@ -14,9 +14,11 @@ import tw.kevinzhang.extension_api.model.BoardPageRequest
 import tw.kevinzhang.extension_api.model.Thread
 import tw.kevinzhang.extension_api.model.ThreadSummary
 import tw.kevinzhang.extension_api.model.Paragraph
+import tw.kevinzhang.extension_api.model.WebPageRequest
 import tw.kevinzhang.newshub.extension.twocat.komica2.pixmicat.Komica2PixmicatEngine
 import tw.kevinzhang.newshub.extension.twocat.komica2.model.Komica2TwocatBoards
 import tw.kevinzhang.newshub.extension.twocat.komica2.model.TwocatGatedBoard
+import tw.kevinzhang.newshub.extension.twocat.komica2.session.ENTRY_REFERER
 import tw.kevinzhang.newshub.extension.twocat.komica2.session.TwocatBoardSession
 import tw.kevinzhang.newshub.extension.twocat.komica2.session.summariesUrl
 import tw.kevinzhang.newshub.extension.twocat.komica2.session.threadUrl
@@ -29,7 +31,7 @@ class Komica2TwocatSource : SessionAwareSource {
     override val id = Komica2TwocatBoards.SOURCE_ID
     override val name = "Komica2 Twocat"
     override val language = "zh-TW"
-    override val version = 5
+    override val version = 6
     override val iconUrl = "https://2cat.uk/futaba.ico"
     override val supportsCommentPagination = false
     override val alwaysUseRawImage = true
@@ -126,6 +128,19 @@ class Komica2TwocatSource : SessionAwareSource {
     /** Gated threads only open inside a bound 2cat.uk session, so the browser gets the board entry. */
     override suspend fun getWebUrl(summary: ThreadSummary): String =
         if (Komica2TwocatBoards.gated(summary.boardUrl) != null) summary.boardUrl else summary.id
+
+    /**
+     * Gated threads live under the bound session's decoy path, so the binding is verified first and
+     * the WebView opens that exact thread with the Host-installed session and the entry Referer.
+     */
+    override suspend fun getWebPageRequest(summary: ThreadSummary): WebPageRequest =
+        withContext(Dispatchers.IO) {
+            val gated = Komica2TwocatBoards.gated(summary.boardUrl)
+                ?: return@withContext WebPageRequest(summary.id)
+            val (request, response) = fetchGated(gated) { decoy -> gated.threadUrl(decoy, summary.id) }
+            response.close()
+            WebPageRequest(request.url.toString(), referer = ENTRY_REFERER)
+        }
 
     private suspend fun fetchGated(
         board: TwocatGatedBoard,
