@@ -14,7 +14,8 @@ import tw.kevinzhang.newshub.extension.runtime.SourceSiteUnavailableException
 import tw.kevinzhang.newshub.extension.runtime.SourceSiteUnavailableReason
 import tw.kevinzhang.newshub.extension.twocat.komica2.model.TwocatGatedBoard
 
-private const val ENTRY_REFERER = "https://komica1.org/"
+/** 2cat binds a gated board only to a session entered from this page. */
+internal const val ENTRY_REFERER = "https://komica1.org/"
 private val DECOY_PATH = Regex("^/[A-Za-z0-9_-]+/$")
 private val TITLE = Regex("<title>([^<]*)", RegexOption.IGNORE_CASE)
 
