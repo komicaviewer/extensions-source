@@ -7,6 +7,18 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 internal object PttUrlPolicy {
     private const val HOST = "www.ptt.cc"
     private const val IMGUR_IMAGE_HOST = "i.imgur.com"
+    private const val IMGUR_PAGE_HOST = "imgur.com"
+
+    /**
+     * Image hosts PTT articles commonly embed. They must match the resource hosts in
+     * source-host-contracts.json; the Host serves resources only over HTTPS and without redirects.
+     */
+    private val IMAGE_HOSTS = setOf(
+        IMGUR_IMAGE_HOST, "i.mopix.cc", "i.meee.com.tw", "i.urusai.cc", "l.urusai.cc", "i.verb.tw",
+        "pbs.twimg.com", "imgpoi.com", "iili.io", "i.ibb.co", "i.postimg.cc", "files.catbox.moe",
+        "images.plurk.com", "duk.tw",
+    )
+    private val IMGUR_DIRECT_IMAGE = Regex("[A-Za-z0-9]+\\.(?:jpe?g|png|gif|webp)", RegexOption.IGNORE_CASE)
     private val BOARD_NAME = Regex("[A-Za-z0-9_-]{1,64}")
 
     fun isBoardName(value: String): Boolean = BOARD_NAME.matches(value)
@@ -42,7 +54,12 @@ internal object PttUrlPolicy {
         val url = value.toHttpUrlOrNull()
             ?.takeIf { it.scheme == "https" || it.scheme == "http" }
             ?: return null
-        return if (url.host == IMGUR_IMAGE_HOST && url.scheme == "http") {
+        val segments = url.pathSegments
+        // imgur.com/<id>.<ext> only redirects to i.imgur.com, which the Host does not follow.
+        if (url.host == IMGUR_PAGE_HOST && segments.size == 1 && IMGUR_DIRECT_IMAGE.matches(segments[0])) {
+            return url.newBuilder().scheme("https").host(IMGUR_IMAGE_HOST).build().toString()
+        }
+        return if (url.host in IMAGE_HOSTS && url.scheme == "http") {
             url.newBuilder().scheme("https").build().toString()
         } else {
             url.toString()

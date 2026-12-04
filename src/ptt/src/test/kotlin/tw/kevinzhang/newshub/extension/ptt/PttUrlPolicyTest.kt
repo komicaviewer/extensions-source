@@ -23,6 +23,13 @@ class PttUrlPolicyTest {
         assertTrue(PttUrlPolicy.isBoardName("C_Chat"))
     }
 
+    @Test fun `common PTT image hosts are upgraded to HTTPS and imgur pages point at the image host`() {
+        assertEquals("https://i.mopix.cc/zL4pwL.jpg", PttUrlPolicy.safeExternalUrl("http://i.mopix.cc/zL4pwL.jpg"))
+        assertEquals("https://i.meee.com.tw/a.png", PttUrlPolicy.safeExternalUrl("http://i.meee.com.tw/a.png"))
+        assertEquals("https://i.imgur.com/ZO8JTD7.gif", PttUrlPolicy.safeExternalUrl("https://imgur.com/ZO8JTD7.gif"))
+        assertEquals("https://imgur.com/gallery/abc", PttUrlPolicy.safeExternalUrl("https://imgur.com/gallery/abc"))
+    }
+
     @Test fun `over18 gate detects the current javascript redirect and form fallback`() {
         assertTrue(PttConsentGate.isRequired(fixture("over18-script.html"), "https://www.ptt.cc/bbs/C_Chat/index.html"))
         assertTrue(!PttConsentGate.isRequired(

@@ -477,7 +477,7 @@
           ]
         },
         "resource": {
-          "exactHttpsHosts": ["i.imgur.com", "www.ptt.cc"],
+          "exactHttpsHosts": ["duk.tw", "files.catbox.moe", "i.ibb.co", "i.imgur.com", "i.meee.com.tw", "i.mopix.cc", "i.postimg.cc", "i.urusai.cc", "i.verb.tw", "iili.io", "images.plurk.com", "imgpoi.com", "l.urusai.cc", "pbs.twimg.com", "www.ptt.cc"],
           "dynamicFromContent": true,
           "evidence": [
             "src/ptt/src/main/kotlin/tw/kevinzhang/newshub/extension/ptt/PttParser.kt",
