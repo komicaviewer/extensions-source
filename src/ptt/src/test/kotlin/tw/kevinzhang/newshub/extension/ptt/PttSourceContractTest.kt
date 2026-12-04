@@ -8,7 +8,7 @@ import tw.kevinzhang.newshub.extension.runtime.assertSourceDescriptorContract
 
 class PttSourceContractTest {
     @Test fun `protocol v2 descriptor fields stay stable`() = assertSourceDescriptorContract(
-        PttSource(), PttBoardCatalog.SOURCE_ID, "PTT 批踢踢實業坊", "zh-TW", 5, true,
+        PttSource(), PttBoardCatalog.SOURCE_ID, "PTT 批踢踢實業坊", "zh-TW", 6, true,
     )
 
     @Test fun `runtime auth descriptor comes from Source contract`() {
