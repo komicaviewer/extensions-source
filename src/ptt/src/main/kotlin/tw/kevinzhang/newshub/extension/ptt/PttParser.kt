@@ -172,6 +172,11 @@ internal class PttParser(private val clock: Clock = Clock.system(TAIPEI)) {
                 paragraphs += Paragraph.ImageInfo(url, url)
             }
             isYoutube(url) -> {
+                appendRun(
+                    url,
+                    style.withPttClasses(anchor.classNames()).copy(linkUrl = url),
+                    richRuns,
+                )
                 flushRichText(richRuns, paragraphs)
                 paragraphs += Paragraph.VideoInfo(url, Paragraph.VideoInfo.Site.YOUTUBE)
             }
@@ -294,7 +299,8 @@ internal class PttParser(private val clock: Clock = Clock.system(TAIPEI)) {
         fun isImage(url: String) = IMAGE.containsMatchIn(url)
         fun isYoutube(url: String): Boolean {
             val host = url.substringAfter("://", "").substringBefore('/').substringBefore(':').lowercase()
-            return host == "youtu.be" || host == "youtube.com" || host.endsWith(".youtube.com")
+            return host == "youtu.be" || host == "youtube.com" || host.endsWith(".youtube.com") ||
+            host == "youtube-nocookie.com" || host.endsWith(".youtube-nocookie.com")
         }
 
         fun pttColor(className: String): RichTextColor? = when (className) {

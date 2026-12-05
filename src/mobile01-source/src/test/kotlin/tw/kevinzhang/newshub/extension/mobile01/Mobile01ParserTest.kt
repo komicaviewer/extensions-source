@@ -88,6 +88,7 @@ class Mobile01ParserTest {
         assertEquals("67000123", page.posts.single().id)
         assertEquals(1784343600000, page.posts.single().createdAt)
         assertTrue(page.posts.single().content.any { it is Paragraph.VideoInfo && it.site == Paragraph.VideoInfo.Site.YOUTUBE })
+        assertTrue(Paragraph.Link("https://youtu.be/abc") in page.posts.single().content)
         assertNull(page.nextPageToken)
     }
 

@@ -26,7 +26,7 @@ class AkraftParserTest {
         assertTrue(post.content.contains(Paragraph.ReplyTo("old-post")))
         assertTrue(post.content.contains(Paragraph.Link("https://www.akraft.net/wiki")))
         assertTrue(post.content.contains(Paragraph.ImageInfo("https://www.akraft.net/thumb.jpg", "https://www.akraft.net/full.jpg")))
-        assertTrue(post.content.contains(Paragraph.VideoInfo("https://www.youtube.com/embed/demo")))
+        assertTrue(post.content.contains(Paragraph.VideoInfo("https://www.youtube.com/embed/demo", Paragraph.VideoInfo.Site.YOUTUBE)))
     }
 
     @Test

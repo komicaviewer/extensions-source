@@ -66,6 +66,17 @@ class EynyParserTest {
         assertEquals("https://eyny.com/thread-144-2-1.html", page.nextToken)
     }
 
+    @Test fun `youtube links and embeds are marked while the link text is kept`() {
+        val page = parser.parseThreadPage("""
+            <table id='pid100'><tr><td class='authi'><a class='xw1'>甲</a></td><td id='postmessage_100'><a href='https://youtu.be/dQw4w9WgXcQ'>影片</a><iframe src='https://www.youtube.com/embed/dQw4w9WgXcQ'></iframe><a href='https://example.com/?u=youtube.com'>假</a></td></tr></table>
+        """.trimIndent(), "https://eyny.com/thread-144-1-1.html", null)
+        val content = page.posts.single().content
+        assertTrue(Paragraph.Link("https://youtu.be/dQw4w9WgXcQ") in content)
+        assertTrue(Paragraph.VideoInfo("https://youtu.be/dQw4w9WgXcQ", Paragraph.VideoInfo.Site.YOUTUBE) in content)
+        assertTrue(Paragraph.VideoInfo("https://www.youtube.com/embed/dQw4w9WgXcQ", Paragraph.VideoInfo.Site.YOUTUBE) in content)
+        assertTrue(content.filterIsInstance<Paragraph.VideoInfo>().none { "example.com" in it.url })
+    }
+
     @Test fun `locked content is distinct from footer reply login prompt`() {
         parser.parseThreadPage("<table id='pid1'><td id='postmessage_1'>公開內容</td></table><div id='f_pst'>您需要登錄後才可以回帖</div>", "https://eyny.com/thread-1-1-1.html", null)
         try {
