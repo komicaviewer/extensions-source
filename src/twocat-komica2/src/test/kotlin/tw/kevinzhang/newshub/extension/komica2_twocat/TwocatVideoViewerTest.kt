@@ -17,6 +17,18 @@ class TwocatVideoViewerTest {
     }
 
     @Test
+    fun `viewer page resolves on a small thread stack`() {
+        val html = requireNotNull(javaClass.classLoader!!.getResource("gifura-viewer.html")).readText()
+        var url: String? = null
+        Thread(null, { url = parseViewerVideoUrl(html) }, "small-stack", 128L * 1024).apply {
+            start()
+            join()
+        }
+
+        assertEquals("https://img.2cat.uk/cache/1792014381821.c279cbf53bcfbb87d32f85d60eae649c.mp4", url)
+    }
+
+    @Test
     fun `page without a viewer script has no video`() {
         assertNull(parseViewerVideoUrl("<html><body>404</body></html>"))
     }
