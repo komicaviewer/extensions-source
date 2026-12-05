@@ -115,7 +115,7 @@ class LiveTwocatHarnessTest {
         assumeTrue(System.getenv("LIVE_2CAT") == "1")
         val source = Komica2TwocatSource().apply { onAttach(runtime) }
         val boards = source.getBoardPage(BoardPageRequest(pageSize = 50)).boards
-        assertEquals(7, boards.size)
+        assertEquals(8, boards.size)
 
         try { runFlow(source, boards) } finally {
             println("LIVE cookies=" + synchronized(jarCookies) { jarCookies.map { "${it.domain}:${it.name}" } })
@@ -124,7 +124,7 @@ class LiveTwocatHarnessTest {
     }
 
     private suspend fun runFlow(source: Komica2TwocatSource, boards: List<tw.kevinzhang.extension_api.model.Board>) {
-        val order = listOf("~hanime", "~toy", "~hanime", "~futa", "~know", "~gifura", "touhoux", "hiso")
+        val order = listOf("/~hanime/", "/~toy/", "/~hanime/", "/~futa/", "/~know/", "/~gifura/", "/~toy2/", "/touhoux/", "/hiso/")
         for (key in order) {
             val board = boards.single { key in it.url }
             val page1 = source.getThreadSummaries(board, 1)

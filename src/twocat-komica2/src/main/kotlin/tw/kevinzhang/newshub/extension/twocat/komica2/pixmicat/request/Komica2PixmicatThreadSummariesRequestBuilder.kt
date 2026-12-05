@@ -8,6 +8,7 @@ import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.Request
 import tw.kevinzhang.extension_api.model.Board
 import tw.kevinzhang.newshub.extension.twocat.komica2.pixmicat.isZeroOrNull
+import tw.kevinzhang.newshub.extension.twocat.komica2.model.Komica2TwocatBoards
 
 internal class Komica2PixmicatThreadSummariesRequestBuilder : ThreadSummariesRequestBuilder {
     private lateinit var builder: HttpUrl.Builder
@@ -25,7 +26,7 @@ internal class Komica2PixmicatThreadSummariesRequestBuilder : ThreadSummariesReq
 
     override fun setPage(page: Int?): Komica2PixmicatThreadSummariesRequestBuilder {
         val board = boardUrl
-        if (board?.host == "2cat.org") {
+        if (board != null && Komica2TwocatBoards.isTwocatHost(board.host)) {
             val requestUrl = board.newBuilder().apply {
                 if (page == null || page <= 1) {
                     removeAllQueryParameters("page_num")
@@ -48,7 +49,7 @@ internal class Komica2PixmicatThreadSummariesRequestBuilder : ThreadSummariesReq
 
     override fun build(): Request {
         val req = Request.Builder().url(builder.build()).build()
-        return if (req.url.host == "2cat.org") {
+        return if (Komica2TwocatBoards.isTwocatHost(req.url.host)) {
             req.newBuilder()
                 .addHeader("Referer", "https://komica2.cc/mainmenu2022.html")
                 .build()

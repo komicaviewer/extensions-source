@@ -20,11 +20,16 @@ internal object Komica2TwocatBoards {
         Board(SOURCE_ID, "https://2cat.org/touhoux/pixmicat.php", "東方裡"),
         Board(SOURCE_ID, "https://2cat.org/~hanime/", "動畫裡"),
         Board(SOURCE_ID, "https://2cat.org/~toy/", "成人玩具"),
+        // Served only on the www host (bare 2cat.org returns 404); the directory index ignores page_num.
+        Board(SOURCE_ID, "https://www.2cat.org/~toy2/pixmicat.php", "成人玩具-前列腺"),
         Board(SOURCE_ID, "https://2cat.org/~futa/", "偽娘裡"),
         Board(SOURCE_ID, "https://2cat.org/~know/", "知識裡"),
         Board(SOURCE_ID, "https://2cat.org/hiso/pixmicat.php", "高解析裡"),
         Board(SOURCE_ID, "https://2cat.org/~gifura/", "GIF裡"),
     )
+
+    /** 2cat.org and www.2cat.org share Pixmicat's zero-based paging and the komica2 Referer. */
+    fun isTwocatHost(host: String?): Boolean = host == "2cat.org" || host == "www.2cat.org"
 
     fun gated(boardUrl: String): TwocatGatedBoard? = gatedByUrl[boardUrl]
 }

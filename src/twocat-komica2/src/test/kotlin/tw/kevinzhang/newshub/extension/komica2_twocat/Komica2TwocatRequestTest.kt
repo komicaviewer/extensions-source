@@ -23,6 +23,17 @@ class Komica2TwocatRequestTest {
     }
 
     @Test
+    fun `www 2cat board pages from zero like the bare 2cat host`() {
+        val toy2 = Komica2TwocatBoards.all.single { it.url == "https://www.2cat.org/~toy2/pixmicat.php" }
+
+        val firstPage = engine.createThreadSummariesRequestBuilder(toy2).setPage(1).build()
+        val secondPage = engine.createThreadSummariesRequestBuilder(toy2).setPage(2).build()
+
+        assertEquals("https://www.2cat.org/~toy2/pixmicat.php", firstPage.url.toString())
+        assertEquals("https://www.2cat.org/~toy2/pixmicat.php?page_num=1", secondPage.url.toString())
+    }
+
+    @Test
     fun `thread request keeps pixmicat endpoint res query and referer`() {
         val request = engine.createThreadRequestBuilder(board)
             .setUrl("https://2cat.org/touhoux/pixmicat.php?res=42".toHttpUrl())

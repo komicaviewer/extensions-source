@@ -331,10 +331,11 @@
       "namedCapabilities": ["external_link", "resource_read"],
       "surfaces": {
         "request": {
-          "exactHttpsHosts": ["2cat.org", "2cat.uk", "img.2cat.uk"],
+          "exactHttpsHosts": ["2cat.org", "2cat.uk", "img.2cat.uk", "www.2cat.org"],
           "blockedHttpHosts": [],
           "rules": [
             {"exactHttpsHosts": ["2cat.org"], "methods": ["GET"], "pathPrefixes": ["/hiso/", "/touhoux/"], "credentialed": false},
+            {"exactHttpsHosts": ["www.2cat.org"], "methods": ["GET"], "pathPrefixes": ["/~toy2/"], "credentialed": false},
             {"exactHttpsHosts": ["2cat.uk"], "methods": ["GET"], "pathPrefixes": ["/"], "credentialed": true},
             {"exactHttpsHosts": ["img.2cat.uk"], "methods": ["GET"], "pathPrefixes": ["/futa/src/", "/gifura/src/", "/hanime/src/", "/know/src/", "/toy/src/"], "credentialed": false}
           ],
@@ -346,12 +347,12 @@
           ]
         },
         "resource": {
-          "exactHttpsHosts": ["2cat.org", "2cat.uk", "img.2cat.uk"],
+          "exactHttpsHosts": ["2cat.org", "2cat.uk", "cat.2nyan.org", "img.2cat.uk"],
           "dynamicFromContent": true,
           "evidence": ["src/twocat-komica2/src/main/kotlin/tw/kevinzhang/newshub/extension/twocat/komica2/Komica2TwocatSource.kt"]
         },
         "external": {
-          "exactHttpsHosts": ["2cat.org"],
+          "exactHttpsHosts": ["2cat.org", "www.2cat.org"],
           "dynamicFromContent": true,
           "evidence": ["src/twocat-komica2/src/main/kotlin/tw/kevinzhang/newshub/extension/twocat/komica2/pixmicat/parser/PixmicatPostParser.kt"]
         },
