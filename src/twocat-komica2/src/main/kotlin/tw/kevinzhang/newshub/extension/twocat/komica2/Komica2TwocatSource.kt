@@ -22,6 +22,8 @@ import tw.kevinzhang.newshub.extension.twocat.komica2.session.ENTRY_REFERER
 import tw.kevinzhang.newshub.extension.twocat.komica2.session.TwocatBoardSession
 import tw.kevinzhang.newshub.extension.twocat.komica2.session.summariesUrl
 import tw.kevinzhang.newshub.extension.twocat.komica2.session.threadUrl
+import tw.kevinzhang.newshub.extension.twocat.komica2.session.gatedVideoThumbnail
+import tw.kevinzhang.newshub.extension.twocat.komica2.session.parseViewerVideoUrl
 import okhttp3.Request
 import tw.kevinzhang.extension_api.model.Board as ExtBoard
 import tw.kevinzhang.newshub.extension.runtime.brokerBackedHttpClient
@@ -75,7 +77,9 @@ class Komica2TwocatSource : SessionAwareSource {
         }
 
         val parser = engine.createThreadSummariesParser(engine.createUrlParser())
-        parser.parse(response.body!!, req).map { post ->
+        parser.parse(response.body!!, req).map { parsed ->
+            // A summary card would try to play the viewer page, so gated videos stay thumbnails here.
+            val post = parsed.copy(content = parsed.content.map { it.asGatedVideoThumbnail() ?: it })
             ThreadSummary(
                 sourceId = id,
                 boardUrl = engine.normalizeUrl(board.url.toHttpUrl()),
@@ -116,8 +120,8 @@ class Komica2TwocatSource : SessionAwareSource {
                     id = post.id,
                     author = post.poster,
                     createdAt = post.createdAt,
-                    thumbnail = post.content.filterIsInstance<Paragraph.ImageInfo>().firstOrNull()?.thumb,
-                    content = post.content.map { it },
+                    thumbnail = post.content.firstNotNullOfOrNull { (it.asGatedVideoThumbnail() ?: it as? Paragraph.ImageInfo)?.thumb },
+                    content = post.content.map { it.resolveGatedVideo() },
                     comments = post.comments,
                     replyCount = post.replies.takeIf { it > 0 },
                 )
@@ -141,6 +145,21 @@ class Komica2TwocatSource : SessionAwareSource {
             response.close()
             WebPageRequest(request.url.toString(), referer = ENTRY_REFERER)
         }
+
+    private fun Paragraph.asGatedVideoThumbnail(): Paragraph.ImageInfo? =
+        (this as? Paragraph.VideoInfo)?.url?.let(::gatedVideoThumbnail)?.let { Paragraph.ImageInfo(it, it) }
+
+    /** Swaps a gated video's viewer page for the cached file; the thumbnail stands in when that fails. */
+    private suspend fun Paragraph.resolveGatedVideo(): Paragraph {
+        val fallback = asGatedVideoThumbnail() ?: return this
+        val viewer = (this as Paragraph.VideoInfo).url
+        val video = runCatching {
+            client.newCall(Request.Builder().url(viewer).build()).await().use { response ->
+                if (response.isSuccessful) parseViewerVideoUrl(response.body!!.string()) else null
+            }
+        }.getOrNull()
+        return video?.let { Paragraph.VideoInfo(it) } ?: fallback
+    }
 
     private suspend fun fetchGated(
         board: TwocatGatedBoard,

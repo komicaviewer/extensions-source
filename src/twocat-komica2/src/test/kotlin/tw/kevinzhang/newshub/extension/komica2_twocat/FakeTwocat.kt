@@ -24,6 +24,7 @@ internal class FakeTwocat(
     var shellStatus = 200
     var alwaysMismatch = false
     var pages: (slug: String, path: String) -> String? = { _, _ -> null }
+    var viewers: Map<String, String> = emptyMap()
 
     val entryReferers = mutableListOf<String?>()
     val requests = mutableListOf<String>()
@@ -60,6 +61,8 @@ internal class FakeTwocat(
                     respond(request, 200, body)
                 }
             }
+            url.host == "img.2cat.uk" -> viewers[url.toString()]?.let { respond(request, 200, it) }
+                ?: respond(request, 404, "")
             else -> respond(request, 404, "")
         }
     }
