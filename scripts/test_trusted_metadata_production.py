@@ -19,6 +19,7 @@ from generate_trusted_metadata import (
     catalog_network_policies,
     generate,
     key_id,
+    load_verified_baseline_targets,
 )
 from materialize_tuf_role_key import RoleKeyError, parse
 from manual_policy_maintenance_admission import catalog_hashes, policy_sources
@@ -122,6 +123,39 @@ class ProductionTrustedMetadataTest(unittest.TestCase):
                 baseline=previous,
             )
 
+    def write_stub_baseline(self, root: Path, protocol: int) -> Path:
+        policy = root / "policy"
+        policy.mkdir()
+        target = {"custom": {"sources": [{"id": "a", "protocol": protocol}]}}
+        (policy / "stub-target.json").write_text(json.dumps(target), encoding="utf-8")
+        (policy / "trusted_metadata.py").write_text(
+            "import json\n"
+            "from pathlib import Path\n"
+            "def _check_target_custom(custom, relative):\n"
+            "    if any(s['protocol'] != 3 for s in custom['sources']):\n"
+            "        raise ValueError('unsupported target Source protocol')\n"
+            "def verify_repository(root, metadata, targets, now=None):\n"
+            "    target = json.loads((Path(root).parent.parent / 'stub-target.json').read_text())\n"
+            "    _check_target_custom(target['custom'], 'apk/a.apk')\n"
+            "    return {'targets': {'apk/a.apk': target}}\n",
+            encoding="utf-8",
+        )
+        return root
+
+    def test_verified_baseline_migrates_only_previous_protocol(self) -> None:
+        for protocol, accepted in ((2, True), (3, True), (1, False)):
+            with self.subTest(protocol=protocol), tempfile.TemporaryDirectory() as temp:
+                distribution = self.write_stub_baseline(Path(temp), protocol)
+                if accepted:
+                    targets = load_verified_baseline_targets(distribution)
+                    # The extracted baseline keeps its signed protocol value.
+                    self.assertEqual(
+                        protocol, targets["apk/a.apk"]["custom"]["sources"][0]["protocol"]
+                    )
+                else:
+                    with self.assertRaises(MetadataBuildError):
+                        load_verified_baseline_targets(distribution)
+
     def test_destination_admission_policy_matches_merged_catalog_contract(self) -> None:
         destination = destination_root()
         policy_path = destination / "policy" / "admission_policy.json"
@@ -130,14 +164,22 @@ class ProductionTrustedMetadataTest(unittest.TestCase):
                 "destination policy checkout unavailable; set EXTENSIONS_REPO_DIR for cross-repo validation"
             )
         candidate = policy_sources(json.loads(policy_path.read_text(encoding="utf-8")))
-        expected = catalog_hashes(
-            json.loads(Path("release-catalog.json").read_text(encoding="utf-8")),
-            DEFAULT_CONTRACT_PATH,
-        )
+        catalog = json.loads(Path("release-catalog.json").read_text(encoding="utf-8"))
+        expected = catalog_hashes(catalog, DEFAULT_CONTRACT_PATH)
         self.assertEqual(set(expected), set(candidate))
         self.assertEqual(
             expected,
             {source_id: source["policyHash"] for source_id, source in candidate.items()},
+        )
+        # Signed targets take protocol from the destination policy, so a stale policy
+        # would label new APKs with a protocol the Host no longer accepts.
+        self.assertEqual(
+            {
+                source["id"]: source["protocol"]
+                for release in catalog["releases"]
+                for source in release["sources"]
+            },
+            {source_id: source["protocol"] for source_id, source in candidate.items()},
         )
 
     def test_merged_catalog_contract_v2_targets_pass_destination_verifier(self) -> None:

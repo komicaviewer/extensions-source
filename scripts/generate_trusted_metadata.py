@@ -31,6 +31,8 @@ KNOWN_CAPABILITIES = {
     "resource_read",
 }
 MAX_ACCEPTED_ARTIFACT_BYTES = 64 * 1024 * 1024
+CURRENT_PROTOCOL = 3
+BASELINE_PROTOCOL = 2
 
 
 class MetadataBuildError(ValueError):
@@ -210,15 +212,15 @@ def load_verified_baseline_targets(
                 for source in sources
                 if isinstance(source, dict)
             } if isinstance(sources, list) else set()
-            if protocols == {1}:
+            if protocols == {BASELINE_PROTOCOL}:
                 migrated = copy.deepcopy(custom)
                 for source in migrated["sources"]:
-                    source["protocol"] = 2
+                    source["protocol"] = CURRENT_PROTOCOL
                 original_check_target(migrated, relative)
             else:
                 original_check_target(custom, relative)
 
-        # The current signed baseline may be the final protocol-v1 release. Verify its
+        # The current signed baseline may be the final protocol-v2 release. Verify its
         # complete TUF chain and APK bytes while relaxing only that one schema value;
         # the extracted compatibility record contains no runtime Source authority.
         verifier._check_target_custom = check_migration_baseline

@@ -37,6 +37,16 @@ PROTOCOL_V2_MIGRATION_HASHES = {
     "policy/test_trusted_metadata.py": "492858eec02aacafe317eda6af3fe0f317b7fb30014431b0b364400d8a7289b2",
     "policy/trusted_metadata.py": "646cf0f771d4cba2e1c539b36ad7c4accc00d017251896881b87be3282d0107f",
 }
+PROTOCOL_V3_MIGRATION_BASE_SHA = "30fcdc3636e02db3758d3d783620da4d49c1330d"
+PROTOCOL_V3_MIGRATION_HEAD_SHA = "00fab7fc7f1026e8d52116f5f12c53d7927b167d"
+PROTOCOL_V3_MIGRATION_HASHES = {
+    "policy/README.md": "80ab99e6b67764fe4f605cb83ebd10a0350401fbe252d2bc6bac766492aa607f",
+    "policy/admission_gate.py": "2cda7e25831b2deab98cc1cb1e36826634e9f6ca9c146a417974e0b96295dd3b",
+    "policy/admission_policy.json": "ca982f45d025f93baaa039c46cd8cd9fbde63460bdf0caaad5d20f97bdb83fd8",
+    "policy/test_admission_gate.py": "afb01de61133b9bf82eeab85fb5e9911243c7a4689d8caf23c20be897ec628a3",
+    "policy/test_trusted_metadata.py": "51e61eeec5c6205434a3efd1dc2edbf9c32d40978ef2ba4a6ffe0b3b8bcbe980",
+    "policy/trusted_metadata.py": "40dc87b5ce163d39738f555cfb9a56f2ad1abb9ba5ee1e00fb7b8dcace990aa1",
+}
 
 
 class AdmissionError(ValueError):
@@ -253,39 +263,72 @@ def git_head(root: Path) -> str:
             stderr=subprocess.DEVNULL,
         )
     except subprocess.CalledProcessError as exc:
-        raise AdmissionError("protocol v2 migration input is not an exact git checkout") from exc
+        raise AdmissionError("protocol migration input is not an exact git checkout") from exc
     return result.stdout.strip()
 
 
-def validate_protocol_v2_migration(base: Path, candidate: Path) -> list[str]:
-    """Admit only the already-reviewed, exact protocol-v2 distribution migration."""
-    if git_head(base) != PROTOCOL_V2_MIGRATION_BASE_SHA:
-        raise AdmissionError("protocol v2 migration base SHA mismatch")
-    if git_head(candidate) != PROTOCOL_V2_MIGRATION_HEAD_SHA:
-        raise AdmissionError("protocol v2 migration head SHA mismatch")
+def validate_protocol_migration(
+    base: Path,
+    candidate: Path,
+    *,
+    from_protocol: int,
+    to_protocol: int,
+    base_sha: str,
+    head_sha: str,
+    hashes: dict[str, str],
+) -> list[str]:
+    """Admit only an already-reviewed, exact protocol distribution migration."""
+    label = f"protocol v{to_protocol} migration"
+    if git_head(base) != base_sha:
+        raise AdmissionError(f"{label} base SHA mismatch")
+    if git_head(candidate) != head_sha:
+        raise AdmissionError(f"{label} head SHA mismatch")
 
     paths = changed_paths(base, candidate)
-    if paths != sorted(PROTOCOL_V2_MIGRATION_HASHES):
-        raise AdmissionError(f"protocol v2 migration changed forbidden paths: {paths}")
-    for relative, expected in PROTOCOL_V2_MIGRATION_HASHES.items():
+    if paths != sorted(hashes):
+        raise AdmissionError(f"{label} changed forbidden paths: {paths}")
+    for relative, expected in hashes.items():
         actual = hashlib.sha256((candidate / relative).read_bytes()).hexdigest()
         if actual != expected:
-            raise AdmissionError(f"protocol v2 migration content mismatch: {relative}")
+            raise AdmissionError(f"{label} content mismatch: {relative}")
 
     base_policy = load_json(base / "policy/admission_policy.json", "base policy")
     candidate_policy = load_json(candidate / "policy/admission_policy.json", "candidate policy")
     base_sources = policy_sources(base_policy)
     candidate_sources = policy_sources(candidate_policy)
     if set(base_sources) != set(candidate_sources):
-        raise AdmissionError("protocol v2 migration changed the Source set")
+        raise AdmissionError(f"{label} changed the Source set")
     for source_id in sorted(base_sources):
         before = dict(base_sources[source_id])
         after = dict(candidate_sources[source_id])
-        if before.pop("protocol", None) != 1 or after.pop("protocol", None) != 2:
-            raise AdmissionError(f"protocol v2 migration is not exactly 1 to 2: {source_id}")
+        if (
+            before.pop("protocol", None) != from_protocol
+            or after.pop("protocol", None) != to_protocol
+        ):
+            raise AdmissionError(
+                f"{label} is not exactly {from_protocol} to {to_protocol}: {source_id}"
+            )
         if before != after:
-            raise AdmissionError(f"protocol v2 migration changed other authority: {source_id}")
+            raise AdmissionError(f"{label} changed other authority: {source_id}")
     return paths
+
+
+def validate_protocol_v2_migration(base: Path, candidate: Path) -> list[str]:
+    return validate_protocol_migration(
+        base, candidate, from_protocol=1, to_protocol=2,
+        base_sha=PROTOCOL_V2_MIGRATION_BASE_SHA,
+        head_sha=PROTOCOL_V2_MIGRATION_HEAD_SHA,
+        hashes=PROTOCOL_V2_MIGRATION_HASHES,
+    )
+
+
+def validate_protocol_v3_migration(base: Path, candidate: Path) -> list[str]:
+    return validate_protocol_migration(
+        base, candidate, from_protocol=2, to_protocol=3,
+        base_sha=PROTOCOL_V3_MIGRATION_BASE_SHA,
+        head_sha=PROTOCOL_V3_MIGRATION_HEAD_SHA,
+        hashes=PROTOCOL_V3_MIGRATION_HASHES,
+    )
 
 
 def github_api(token: str, method: str, route: str, payload: dict | None = None) -> dict:
@@ -342,6 +385,7 @@ def main() -> int:
     parser.add_argument("--post-status", action="store_true")
     parser.add_argument("--policy-code-maintenance", action="store_true")
     parser.add_argument("--protocol-v2-migration", action="store_true")
+    parser.add_argument("--protocol-v3-migration", action="store_true")
     args = parser.parse_args()
     try:
         if args.post_status:
@@ -359,6 +403,11 @@ def main() -> int:
                     args.base.resolve(), args.candidate.resolve()
                 )
                 print("exact protocol v2 migration admitted for paths: " + ", ".join(changed))
+            elif args.protocol_v3_migration:
+                changed = validate_protocol_v3_migration(
+                    args.base.resolve(), args.candidate.resolve()
+                )
+                print("exact protocol v3 migration admitted for paths: " + ", ".join(changed))
             elif args.policy_code_maintenance:
                 changed = validate_verifier_code(args.base.resolve(), args.candidate.resolve())
                 print("policy verifier maintenance admitted for paths: " + ", ".join(changed))
