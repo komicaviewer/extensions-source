@@ -7,7 +7,7 @@ import tw.kevinzhang.gamer_api.interactor.GetBoardPage
 import tw.kevinzhang.gamer_api.interactor.GetRequestBuilder
 import tw.kevinzhang.gamer_api.interactor.GetThread
 import tw.kevinzhang.gamer_api.interactor.GetThreadSummaries
-import tw.kevinzhang.gamer_api.model.GComment
+import tw.kevinzhang.gamer_api.model.GCommentPage
 import tw.kevinzhang.gamer_api.model.GPost
 import tw.kevinzhang.gamer_api.model.GThreadSummary
 
@@ -35,7 +35,7 @@ class GamerApi (
         return GetThread(client).invoke(req)
     }
 
-    suspend fun getAllComment(req: Request): List<GComment> {
+    suspend fun getCommentPage(req: Request): GCommentPage {
         return GetAllComment(client).invoke(req)
     }
 }

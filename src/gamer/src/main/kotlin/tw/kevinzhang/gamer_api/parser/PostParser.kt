@@ -6,6 +6,7 @@ import org.jsoup.Jsoup
 import org.jsoup.nodes.Element
 import org.jsoup.nodes.Node
 import org.jsoup.nodes.TextNode
+import tw.kevinzhang.gamer_api.model.GComment
 import tw.kevinzhang.gamer_api.model.GImageInfo
 import tw.kevinzhang.gamer_api.model.GLink
 import tw.kevinzhang.gamer_api.model.GParagraph
@@ -22,6 +23,9 @@ import java.net.URI
 import java.text.ParseException
 import java.text.SimpleDateFormat
 import java.util.Locale
+
+/** Marks an inline comment Bahamut pinned as popular; it repeats in the full comment list. */
+const val HOT_COMMENT_TYPE = "hot"
 
 class PostParser(
     private val urlParser: UrlParser,
@@ -40,6 +44,8 @@ class PostParser(
         setUnlike(source)
         setComments(source, postId)
         setCommentsUrl(bsn, postId)
+        builder.setBsn(bsn)
+        builder.setInlineComments(parseInlineComments(source, bsn, postId))
         setContent(source)
         setRawHtml(source)
         builder.setUrl(req.url.toString())
@@ -176,6 +182,35 @@ class PostParser(
         val string = source.selectFirst("a#showoldCommend_$postId")?.text()?.filter { it.isDigit() }
         builder.setComments(string?.toIntOrNull() ?: 0)
     }
+
+    /** Bahamut embeds hot comments and the latest few; the rest come from moreCommend.php. */
+    private fun parseInlineComments(source: Element, bsn: String, postId: String): List<GComment> =
+        source.select("div#Commendlist_$postId div.c-reply__item").mapNotNull { item ->
+            val sn = item.id().removePrefix("Commendcontent_").takeIf { it.isNotBlank() && it.all(Char::isDigit) }
+                ?: return@mapNotNull null
+            val user = item.selectFirst("a.reply-content__user")
+            val wtime = item.select("div.edittime[data-tippy-content]").firstNotNullOfOrNull { time ->
+                time.attr("data-tippy-content").removePrefix("留言時間").trim().takeIf { it.isNotBlank() }
+            }.orEmpty()
+            GComment(
+                bsn = bsn,
+                sn = sn,
+                userId = user?.attr("href")?.substringAfterLast('/').orEmpty(),
+                comment = "",
+                gp = "",
+                bp = "",
+                wtime = wtime,
+                mtime = "",
+                delreason = "",
+                state = "",
+                floor = item.selectFirst("div[name=comment_floor]")?.text()?.filter(Char::isDigit)?.toIntOrNull() ?: 0,
+                type = if (item.selectFirst("span.comment_hot-tag") != null) HOT_COMMENT_TYPE else "",
+                content = item.selectFirst("span.comment_content")?.wholeText()?.trim().orEmpty(),
+                snB = postId,
+                time = "",
+                nick = user?.text().orEmpty(),
+            )
+        }.distinctBy(GComment::sn).sortedByDescending(GComment::wtime)
 
     private fun setCommentsUrl(bsn: String, postId: String) {
         builder.setCommentsUrl("https://forum.gamer.com.tw/ajax/moreCommend.php?bsn=$bsn&snB=$postId")
