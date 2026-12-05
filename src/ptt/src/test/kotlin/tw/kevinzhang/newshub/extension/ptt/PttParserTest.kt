@@ -99,6 +99,27 @@ class PttParserTest {
     }
 
     @Test
+    fun `thread parser does not repeat images PTT already embeds after their links`() {
+        val html = """
+            <div id="main-content"><a href="https://i.verb.tw/H94yTtMT.jpg">https://i.verb.tw/H94yTtMT.jpg</a>
+            <div class="richcontent"><img src="https://i.verb.tw/H94yTtMT.jpg" alt="" /></div>
+            <a href="https://imgur.com/abc1234">https://imgur.com/abc1234</a>
+            <div class="richcontent"><img src="//i.imgur.com/abc1234.jpg" alt="" /></div></div>
+        """.trimIndent()
+
+        val post = parser.parseThreadPage(
+            html,
+            "https://www.ptt.cc/bbs/C_Chat/M.1796491587.A.EDD.html",
+            "icon",
+        ).posts.single()
+
+        assertEquals(
+            listOf("https://i.verb.tw/H94yTtMT.jpg", "https://i.imgur.com/abc1234.jpg"),
+            post.content.filterIsInstance<Paragraph.ImageInfo>().map { it.raw },
+        )
+    }
+
+    @Test
     fun `thread parser keeps normalized direct image URLs clickable before rendering images`() {
         val post = parser.parseThreadPage(
             fixture("thread-imgur-images.html"),
