@@ -58,14 +58,15 @@ internal object NmbxdContentParser {
         }
 
         fun flush() {
-            var text = line.toString().trim()
+            // Leading spaces are kept: ASCII art (AA) depends on them for alignment.
+            var text = line.toString().trimEnd()
             line.clear()
             while (true) {
-                val reply = leadingReply.find(text) ?: break
+                val reply = leadingReply.find(text.trimStart()) ?: break
                 paragraphs += Paragraph.ReplyTo(reply.groupValues[1])
-                text = text.substring(reply.range.last + 1).trim()
+                text = text.trimStart().substring(reply.range.last + 1).trim()
             }
-            if (text.isNotEmpty()) paragraphs += Paragraph.Text(text)
+            if (text.isNotBlank()) paragraphs += Paragraph.Text(text)
         }
     }
 }

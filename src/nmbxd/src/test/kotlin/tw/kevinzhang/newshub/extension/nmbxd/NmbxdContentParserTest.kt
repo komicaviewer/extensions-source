@@ -66,4 +66,11 @@ class NmbxdContentParserTest {
         assertNull(NmbxdContentParser.parseTime("garbage"))
         assertNull(NmbxdContentParser.parseTime(null))
     }
+
+    @Test fun `leading spaces kept for ascii art`() {
+        assertEquals(
+            listOf(Paragraph.Text("　 ∧＿∧"), Paragraph.Text("  （´・ω・）")),
+            NmbxdContentParser.parse("　 ∧＿∧<br />\n  （´・ω・）<br>"),
+        )
+    }
 }

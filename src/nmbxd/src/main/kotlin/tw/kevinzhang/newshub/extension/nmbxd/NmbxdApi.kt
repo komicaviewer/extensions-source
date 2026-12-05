@@ -53,6 +53,8 @@ internal class NmbxdApi(
         } catch (error: JsonSyntaxException) {
             throw IOException("Invalid X岛 JSON: $endpoint", error)
         }
+        // Missing threads and forums answer with a bare JSON string such as "该串不存在".
+        if (json.isJsonPrimitive && json.asJsonPrimitive.isString) throw IOException(json.asString)
         json.throwIfFailure()
         return try {
             gson.fromJson<T>(json, type) ?: throw IOException("Empty X岛 response: $endpoint")

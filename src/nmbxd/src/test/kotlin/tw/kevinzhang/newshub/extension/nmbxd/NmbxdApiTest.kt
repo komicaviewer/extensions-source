@@ -105,3 +105,16 @@ class NmbxdApiTest {
 
 internal fun fixture(name: String): String =
     checkNotNull(NmbxdApiTest::class.java.classLoader!!.getResource("nmbxd/$name")) { name }.readText()
+
+class NmbxdApiStringErrorTest {
+    @Test fun `json string body becomes readable IOException`() {
+        val server = MockWebServer().apply { start() }
+        server.enqueue(MockResponse().setBody("\"该串不存在\""))
+
+        val error = assertThrows(IOException::class.java) {
+            runBlocking { NmbxdApi(OkHttpClient(), server.url("/")).thread(tid = 1L, page = 1) }
+        }
+        server.shutdown()
+        assertEquals("该串不存在", error.message)
+    }
+}
