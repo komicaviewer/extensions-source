@@ -1,29 +1,35 @@
 package tw.kevinzhang.gamer_api.parser
 
 import com.google.gson.Gson
+import com.google.gson.JsonParser
 import okhttp3.Request
 import okhttp3.ResponseBody
 import tw.kevinzhang.gamer_api.model.GComment
+import tw.kevinzhang.gamer_api.model.GCommentPage
 import tw.kevinzhang.gamer_api.request.RequestBuilder
 import java.util.logging.Logger
 
 private val logger = Logger.getLogger("CommentListParser")
+private const val NEXT_CURSOR_KEY = "next_snC"
 
 class CommentListParser(
     private val requestBuilder: RequestBuilder,
-): Parser<List<GComment>> {
-    override fun parse(body: ResponseBody, req: Request): List<GComment> {
-        val jsonString = body.string()
+): Parser<GCommentPage> {
+    override fun parse(body: ResponseBody, req: Request): GCommentPage {
+        val root = JsonParser.parseString(body.string()).takeIf { it.isJsonObject }?.asJsonObject
+            ?: return GCommentPage(emptyList(), 0L)
         val gson = Gson()
-        val map = gson.fromJson(jsonString, Map::class.java)
-        return map.mapNotNull { (key, value) ->
+        val nextSnC = root.get(NEXT_CURSOR_KEY)?.takeIf { it.isJsonPrimitive }
+            ?.asString?.toLongOrNull() ?: 0L
+        val comments = root.entrySet().filter { it.key != NEXT_CURSOR_KEY }.mapNotNull { (key, value) ->
             try {
-                gson.fromJson(gson.toJson(value), CommentRes::class.java).toGComment()
+                gson.fromJson(value, CommentRes::class.java).toGComment()
             } catch (e: Exception) {
                 logger.warning("parse: skipping comment key=$key — ${e.javaClass.simpleName}: ${e.message}")
                 null
             }
         }
+        return GCommentPage(comments, nextSnC)
     }
 
     private data class CommentRes(

@@ -5,7 +5,7 @@ import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import ru.gildor.coroutines.okhttp.await
-import tw.kevinzhang.gamer_api.model.GComment
+import tw.kevinzhang.gamer_api.model.GCommentPage
 import tw.kevinzhang.gamer_api.parser.CommentListParser
 import tw.kevinzhang.gamer_api.request.RequestBuilderImpl
 import java.util.logging.Logger
@@ -15,7 +15,7 @@ private val logger = Logger.getLogger("GetAllComment")
 class GetAllComment(
     private val client: OkHttpClient,
 ) {
-    suspend fun invoke(req: Request): List<GComment> = withContext(Dispatchers.IO) {
+    suspend fun invoke(req: Request): GCommentPage = withContext(Dispatchers.IO) {
         val url = req.url.toString()
         logger.info("→ GET $url")
         val t0 = System.currentTimeMillis()

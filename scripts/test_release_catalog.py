@@ -15,7 +15,7 @@ from release_catalog import gradle_tasks, load_catalog
 class ReleaseCatalogTest(unittest.TestCase):
     def test_all_extension_api_dependencies_use_exact_isolated_service_protocol_pin(self):
         root = Path(__file__).resolve().parents[1]
-        expected_sha = "ce58db04e46377f628af9dcd5e53ddae918d386f"
+        expected_sha = "133dbc51a9336b7109ee9d82f29da4089e31e1ca"
         dependency_files = (
             root / "shared/broker-http/build.gradle",
             root / "common.gradle",

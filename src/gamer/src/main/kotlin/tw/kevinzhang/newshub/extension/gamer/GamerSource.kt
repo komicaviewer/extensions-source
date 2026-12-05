@@ -1,5 +1,10 @@
 package tw.kevinzhang.newshub.extension.gamer
 
+import java.text.ParseException
+import java.text.SimpleDateFormat
+import java.util.Locale
+import java.util.TimeZone
+import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import tw.kevinzhang.extension_api.AuthSpec
 import tw.kevinzhang.extension_api.AuthenticatedSource
@@ -11,6 +16,8 @@ import tw.kevinzhang.extension_api.model.BoardCategory
 import tw.kevinzhang.extension_api.model.BoardPage
 import tw.kevinzhang.extension_api.model.BoardPageRequest
 import tw.kevinzhang.extension_api.model.Comment
+import tw.kevinzhang.extension_api.model.CommentContinuation
+import tw.kevinzhang.extension_api.model.CommentPage
 import tw.kevinzhang.extension_api.model.Paragraph
 import tw.kevinzhang.extension_api.model.Post
 import tw.kevinzhang.extension_api.model.Thread
@@ -18,6 +25,9 @@ import tw.kevinzhang.extension_api.model.ThreadPage
 import tw.kevinzhang.extension_api.model.ThreadPageMetadata
 import tw.kevinzhang.extension_api.model.ThreadSummary
 import tw.kevinzhang.gamer_api.GamerApi
+import tw.kevinzhang.gamer_api.model.GComment
+import tw.kevinzhang.gamer_api.model.GPost
+import tw.kevinzhang.gamer_api.parser.HOT_COMMENT_TYPE
 import tw.kevinzhang.gamer_api.model.GImageInfo
 import tw.kevinzhang.gamer_api.model.GLink
 import tw.kevinzhang.gamer_api.model.GParagraph
@@ -38,7 +48,7 @@ class GamerSource : AuthenticatedSource {
     override val id = "tw.kevinzhang.newshub.extension.gamer"
     override val name = "Gamer 巴哈姆特"
     override val language = "zh-TW"
-    override val version = 8
+    override val version = 9
     override val iconUrl: String = "https://i2.bahamut.com.tw/apple-touch-icon-72x72.png"
     override val supportsCommentPagination: Boolean = false
     override val alwaysUseRawImage: Boolean = false
@@ -114,34 +124,14 @@ class GamerSource : AuthenticatedSource {
             url = getWebUrl(summary),
             title = summary.title,
             posts = gPosts.map { gPost ->
-                val comments = if (gPost.commentsUrl.isNotBlank()) {
-                    try {
-                        val commentReq = gamerApi.getRequestBuilder()
-                            .setUrl(gPost.commentsUrl.toHttpUrl())
-                            .build()
-                        gamerApi.getAllComment(commentReq).map { gComment ->
-                            Comment(
-                                id = gComment.sn,
-                                author = gComment.nick,
-                                createdAt = gComment.wtime.toLongOrNull()?.times(1000),
-                                content = listOf(Paragraph.Text(gComment.content)),
-                            )
-                        }
-                    } catch (error: AuthenticationRequiredException) {
-                        throw error
-                    } catch (_: Exception) {
-                        emptyList()
-                    }
-                } else {
-                    emptyList()
-                }
                 Post(
                     id = gPost.id,
                     author = gPost.posterName,
                     createdAt = gPost.createdAt,
                     thumbnail = gPost.content.filterIsInstance<GImageInfo>().firstOrNull()?.thumb,
                     content = gPost.content.map { it.toParagraph() },
-                    comments = comments,
+                    comments = inlineComments(gPost),
+                    commentContinuations = olderCommentsContinuation(gPost),
                     rawHtml = gPost.rawHtml,
                     sourceIconUrl = iconUrl,
                     replyCount = null,
@@ -165,6 +155,26 @@ class GamerSource : AuthenticatedSource {
             ),
         )
     }
+
+    /** Loads the comments the thread page omitted, newest first, one moreCommend page at a time. */
+    override suspend fun getCommentContinuation(post: Post, continuation: CommentContinuation): CommentPage =
+        withAuthenticationExpiry {
+            val cursor = GamerCommentCursor.parse(continuation.token)
+            val loadedIds = post.comments.mapTo(mutableSetOf(), Comment::id)
+            val page = gamerApi.getCommentPage(
+                gamerApi.getRequestBuilder().setUrl(cursor.url()).build(),
+            )
+            val comments = page.comments.map { it.toComment() }.filterNot { it.id in loadedIds }
+            CommentPage(
+                comments = comments,
+                hasMore = false,
+                continuations = listOfNotNull(
+                    page.nextSnC.takeIf { it > 0 }?.let {
+                        CommentContinuation(cursor.copy(nextSnC = it).token())
+                    },
+                ),
+            )
+        }
 
     /** Checks a protected board instead of treating the presence of a cookie as proof of login. */
     override suspend fun validateSession(): Boolean {
@@ -253,4 +263,57 @@ private fun GParagraph.toParagraph(): tw.kevinzhang.extension_api.model.Paragrap
         }
     )
     else        -> throw IllegalArgumentException("Unknown GParagraph: $this")
+}
+
+/** Hot comments are older ones repeated on top; drop them while the full list can still load them in order. */
+private fun inlineComments(gPost: GPost): List<Comment> = gPost.inlineComments
+    .filter { gPost.comments <= 0 || it.type != HOT_COMMENT_TYPE }
+    .map { it.toComment() }
+
+private fun olderCommentsContinuation(gPost: GPost): List<CommentContinuation>? {
+    if (gPost.comments <= 0 || gPost.bsn.isBlank()) return null
+    val cursor = GamerCommentCursor(bsn = gPost.bsn, snB = gPost.id, nextSnC = 0)
+    return listOf(CommentContinuation(cursor.token(), remainingCount = gPost.comments))
+}
+
+private fun GComment.toComment() = Comment(
+    id = sn,
+    author = nick,
+    createdAt = parseGamerTime(wtime),
+    content = listOf(Paragraph.Text(content)),
+)
+
+private val GAMER_TIME_ZONE: TimeZone = TimeZone.getTimeZone("Asia/Taipei")
+
+internal fun parseGamerTime(value: String): Long? = try {
+    SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.ROOT).apply {
+        timeZone = GAMER_TIME_ZONE
+        isLenient = false
+    }.parse(value)?.time
+} catch (_: ParseException) {
+    null
+}
+
+/** Host-opaque comment cursor; only digits travel through it, so the URL cannot be redirected. */
+internal data class GamerCommentCursor(val bsn: String, val snB: String, val nextSnC: Long) {
+    fun token(): String = "$bsn:$snB:$nextSnC"
+
+    fun url(): HttpUrl = HttpUrl.Builder()
+        .scheme("https")
+        .host("forum.gamer.com.tw")
+        .addPathSegments("ajax/moreCommend.php")
+        .addQueryParameter("bsn", bsn)
+        .addQueryParameter("snB", snB)
+        .apply { if (nextSnC > 0) addQueryParameter("next_snC", nextSnC.toString()) }
+        .build()
+
+    companion object {
+        private val TOKEN = Regex("""^(\d{1,12}):(\d{1,15}):(\d{1,18})$""")
+
+        fun parse(token: String): GamerCommentCursor {
+            val match = requireNotNull(TOKEN.matchEntire(token)) { "Invalid Gamer comment cursor" }
+            val (bsn, snB, next) = match.destructured
+            return GamerCommentCursor(bsn, snB, next.toLong())
+        }
+    }
 }
