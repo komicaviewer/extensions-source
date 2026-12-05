@@ -119,8 +119,8 @@ class ReleaseCatalogTest(unittest.TestCase):
 
         self.assertGreater(len(catalog["releases"]), 0)
         sources = [source for release in catalog["releases"] for source in release["sources"]]
-        self.assertEqual(7, len(catalog["releases"]))
-        self.assertEqual(13, len(sources))
+        self.assertEqual(8, len(catalog["releases"]))
+        self.assertEqual(14, len(sources))
         self.assertEqual({3}, {source["protocol"] for source in sources})
         icon_sources = [item["icon"]["source"] for item in catalog["releases"]]
         icon_names = [item["icon"]["name"] for item in catalog["releases"]]

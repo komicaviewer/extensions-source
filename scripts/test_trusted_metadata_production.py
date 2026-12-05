@@ -176,12 +176,12 @@ class ProductionTrustedMetadataTest(unittest.TestCase):
             }, f"apk/{release['module']}-production-policy-fixture.apk")
 
         self.assertEqual(set(policies), validated_sources)
-        self.assertEqual(13, len(validated_sources))
+        self.assertEqual(14, len(validated_sources))
 
     def test_catalog_network_policy_is_fail_closed(self) -> None:
         catalog = load_catalog()
         policies = catalog_network_policies(catalog, DEFAULT_CONTRACT_PATH)
-        self.assertEqual(13, len(policies))
+        self.assertEqual(14, len(policies))
 
         for field, value in (
             ("exactHosts", ["*.example.com"]),

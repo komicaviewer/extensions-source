@@ -22,7 +22,7 @@ class TestTrustFixtureTest(unittest.TestCase):
             )
         ]
 
-        self.assertEqual(13, len(descriptors))
+        self.assertEqual(14, len(descriptors))
         self.assertEqual(set(policies), {source["id"] for source in descriptors})
         for source in descriptors:
             with self.subTest(source=source["id"]):

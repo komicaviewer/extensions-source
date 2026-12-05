@@ -25,6 +25,7 @@ gamer ────────────→ gamer.apk（1 個 Source）
 hackernews ───────→ hackernews.apk（1 個 Source）
 eyny-source ──────→ eyny.apk（1 個 Source）
 mobile01 ─────────→ mobile01.apk（1 個 Source）
+nmbxd ────────────→ nmbxd.apk（1 個 Source）
 ptt ──────────────→ ptt.apk（1 個 Source）
 ```
 
@@ -46,6 +47,7 @@ ptt ──────────────→ ptt.apk（1 個 Source）
 | `src/eyny` | Android application | EYNY isolated Source service |
 | `src/mobile01-source` | Android library | 支援分頁文章的 Mobile01 Source |
 | `src/mobile01` | Android application | Mobile01 isolated Source service |
+| `src/nmbxd` | Android application | X岛 isolated Source service，可選 WebCookie 登入 |
 | `src/ptt` | Android application | PTT isolated Source service |
 
 Parser 直接使用 `extension-api` models。不使用共用 Komica parser，也沒有中間層 `KPost`／`KParagraph` model；各網站專屬 parsing code 保留在對應 Source library。

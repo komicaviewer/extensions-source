@@ -246,6 +246,33 @@
       ]
     },
     {
+      "module": "nmbxd",
+      "gradleProject": ":src:nmbxd",
+      "assembleTask": ":src:nmbxd:assembleRelease",
+      "apkOutput": "src/nmbxd/build/outputs/apk/release/nmbxd-release-unsigned.apk",
+      "artifactName": "newshub-nmbxd-v{versionName}.apk",
+      "package": "tw.kevinzhang.newshub.extension.nmbxd",
+      "metadata": "release-metadata/nmbxd.json",
+      "icon": {
+        "source": "release-icons/nmbxd.png",
+        "name": "tw.kevinzhang.newshub.extension.nmbxd.png"
+      },
+      "sources": [
+        {
+          "module": "nmbxd",
+          "testTask": ":src:nmbxd:testDebugUnitTest",
+          "id": "tw.kevinzhang.newshub.extension.nmbxd",
+          "className": "tw.kevinzhang.newshub.extension.nmbxd.NmbxdSource",
+          "service": "tw.kevinzhang.newshub.extension.nmbxd.NmbxdExtensionService",
+          "protocol": 3,
+          "policyVersion": 2,
+          "exactHosts": ["www.nmbxd1.com"],
+          "namedCapabilities": ["external_link", "resource_read"],
+          "policyHash": "d308e4726885a7cbb1f86159524068fbda40537c42c6ed4484842c1c8e5e5dbe"
+        }
+      ]
+    },
+    {
       "module": "ptt",
       "gradleProject": ":src:ptt",
       "assembleTask": ":src:ptt:assembleRelease",
