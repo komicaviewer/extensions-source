@@ -11,3 +11,4 @@ keystore.jks
 output/
 .worktrees/
 __pycache__/
+.*-signing.local.json
