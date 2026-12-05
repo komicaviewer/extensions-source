@@ -23,7 +23,7 @@ class Komica2TwocatSourceTest {
     fun `source version is incremented and board catalog has no categories`() = runBlocking {
         val source = Komica2TwocatSource()
 
-        assertEquals(9, source.version)
+        assertEquals(10, source.version)
         assertEquals(emptyList<Any>(), source.getBoardCategories())
         assertEquals(Komica2TwocatBoards.all, source.getBoardPage(BoardPageRequest(pageSize = 50)).boards)
         assertEquals(listOf(board), source.getBoardPage(BoardPageRequest(BoardQuery(text = "東方"))).boards)

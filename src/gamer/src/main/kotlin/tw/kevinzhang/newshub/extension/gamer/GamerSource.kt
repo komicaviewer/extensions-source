@@ -18,6 +18,7 @@ import tw.kevinzhang.extension_api.model.BoardPageRequest
 import tw.kevinzhang.extension_api.model.Comment
 import tw.kevinzhang.extension_api.model.CommentContinuation
 import tw.kevinzhang.extension_api.model.CommentPage
+import tw.kevinzhang.extension_api.model.CommentSide
 import tw.kevinzhang.extension_api.model.Paragraph
 import tw.kevinzhang.extension_api.model.Post
 import tw.kevinzhang.extension_api.model.Thread
@@ -48,9 +49,8 @@ class GamerSource : AuthenticatedSource {
     override val id = "tw.kevinzhang.newshub.extension.gamer"
     override val name = "Gamer 巴哈姆特"
     override val language = "zh-TW"
-    override val version = 11
+    override val version = 12
     override val iconUrl: String = "https://i2.bahamut.com.tw/apple-touch-icon-72x72.png"
-    override val supportsCommentPagination: Boolean = false
     override val alwaysUseRawImage: Boolean = false
     override val needsLogin = false
     override val authSpec = AuthSpec.WebCookie(
@@ -156,7 +156,7 @@ class GamerSource : AuthenticatedSource {
         )
     }
 
-    /** Loads the comments the thread page omitted, newest first, one moreCommend page at a time. */
+    /** Loads the comments the thread page omitted, one moreCommend page at a time, going back in time. */
     override suspend fun getCommentContinuation(post: Post, continuation: CommentContinuation): CommentPage =
         withAuthenticationExpiry {
             val cursor = GamerCommentCursor.parse(continuation.token)
@@ -166,13 +166,13 @@ class GamerSource : AuthenticatedSource {
             )
             val nickBySn = post.comments.associate { it.id to it.author.orEmpty() } +
                 page.comments.associate { it.sn to it.nick }
-            val comments = page.comments.map { it.toComment(nickBySn) }.filterNot { it.id in loadedIds }
+            // moreCommend lists newest first; return them oldest first, in display order.
+            val comments = page.comments.map { it.toComment(nickBySn) }.filterNot { it.id in loadedIds }.asReversed()
             CommentPage(
                 comments = comments,
-                hasMore = false,
                 continuations = listOfNotNull(
                     page.nextSnC.takeIf { it > 0 }?.let {
-                        CommentContinuation(cursor.copy(nextSnC = it).token())
+                        CommentContinuation(cursor.copy(nextSnC = it).token(), side = CommentSide.BEFORE)
                     },
                 ),
             )
@@ -267,18 +267,22 @@ private fun GParagraph.toParagraph(): tw.kevinzhang.extension_api.model.Paragrap
     else        -> throw IllegalArgumentException("Unknown GParagraph: $this")
 }
 
-/** Hot comments are older ones repeated on top; drop them while the full list can still load them in order. */
+/**
+ * Hot comments are older ones repeated on top; drop them while the full list can still load them in
+ * order. The page lists the rest newest first; return them oldest first, in display order.
+ */
 private fun inlineComments(gPost: GPost): List<Comment> {
     val nickBySn = gPost.inlineComments.associate { it.sn to it.nick }
     return gPost.inlineComments
         .filter { gPost.comments <= 0 || it.type != HOT_COMMENT_TYPE }
         .map { it.toComment(nickBySn) }
+        .asReversed()
 }
 
 private fun olderCommentsContinuation(gPost: GPost): List<CommentContinuation>? {
     if (gPost.comments <= 0 || gPost.bsn.isBlank()) return null
     val cursor = GamerCommentCursor(bsn = gPost.bsn, snB = gPost.id, nextSnC = 0)
-    return listOf(CommentContinuation(cursor.token(), remainingCount = gPost.comments))
+    return listOf(CommentContinuation(cursor.token(), remainingCount = gPost.comments, side = CommentSide.BEFORE))
 }
 
 private fun GComment.toComment(nickBySn: Map<String, String>) = Comment(

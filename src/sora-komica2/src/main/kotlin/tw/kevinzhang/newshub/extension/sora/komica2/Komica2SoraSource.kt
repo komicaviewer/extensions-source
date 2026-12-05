@@ -23,9 +23,8 @@ class Komica2SoraSource : SessionAwareSource {
     override val id = Komica2SoraBoards.SOURCE_ID
     override val name = "Komica2 Sora"
     override val language = "zh-TW"
-    override val version = 4
+    override val version = 5
     override val iconUrl: String = "https://komica1.org/favicon.ico"
-    override val supportsCommentPagination = false
     override val alwaysUseRawImage = true
     override val needsLogin = false
     private lateinit var client: OkHttpClient

@@ -28,7 +28,6 @@ class Mobile01Source : SessionAwareSource {
     override val language: String = "zh-TW"
     override val version: Int = 5
     override val iconUrl: String = "https://attach2.mobile01.com/images/touch/apple-touch-icon-180x180.png"
-    override val supportsCommentPagination: Boolean = false
     override val alwaysUseRawImage: Boolean = false
     override val needsLogin: Boolean = false
 

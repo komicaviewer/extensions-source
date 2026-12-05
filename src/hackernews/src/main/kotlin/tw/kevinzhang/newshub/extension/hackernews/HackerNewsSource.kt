@@ -28,9 +28,8 @@ class HackerNewsSource : SessionAwareSource {
     override val id = HackerNewsBoards.SOURCE_ID
     override val name = "Hacker News"
     override val language = "en"
-    override val version = 1
+    override val version = 2
     override val iconUrl = "https://avatars.githubusercontent.com/u/4703068?s=128&v=4"
-    override val supportsCommentPagination = false
     override val alwaysUseRawImage = false
     override val needsLogin = false
 

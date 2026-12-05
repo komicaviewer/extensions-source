@@ -52,8 +52,8 @@ dependencies {
         compileOnly extensionApiFiles
         testImplementation extensionApiFiles
     } else {
-        compileOnly 'com.github.komicaviewer.NewsHub:extension-api:d88b22fbf1a47dee4a3262f918b81549e2c7242d'
-        testImplementation 'com.github.komicaviewer.NewsHub:extension-api:d88b22fbf1a47dee4a3262f918b81549e2c7242d'
+        compileOnly 'com.github.komicaviewer.NewsHub:extension-api:0d1ba0bf645f8f55cab4cea3fce5173753ad75e2'
+        testImplementation 'com.github.komicaviewer.NewsHub:extension-api:0d1ba0bf645f8f55cab4cea3fce5173753ad75e2'
     }
 
     implementation 'com.squareup.okhttp3:okhttp:4.12.0'
