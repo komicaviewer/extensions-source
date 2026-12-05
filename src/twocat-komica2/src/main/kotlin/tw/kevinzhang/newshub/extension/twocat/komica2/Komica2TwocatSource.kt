@@ -31,7 +31,7 @@ class Komica2TwocatSource : SessionAwareSource {
     override val id = Komica2TwocatBoards.SOURCE_ID
     override val name = "Komica2 Twocat"
     override val language = "zh-TW"
-    override val version = 6
+    override val version = 7
     override val iconUrl = "https://2cat.uk/futaba.ico"
     override val supportsCommentPagination = false
     override val alwaysUseRawImage = true
@@ -118,7 +118,7 @@ class Komica2TwocatSource : SessionAwareSource {
                     createdAt = post.createdAt,
                     thumbnail = post.content.filterIsInstance<Paragraph.ImageInfo>().firstOrNull()?.thumb,
                     content = post.content.map { it },
-                    comments = emptyList(),
+                    comments = post.comments,
                     replyCount = post.replies.takeIf { it > 0 },
                 )
             },

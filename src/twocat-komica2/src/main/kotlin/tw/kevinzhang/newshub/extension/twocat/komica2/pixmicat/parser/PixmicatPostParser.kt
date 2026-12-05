@@ -12,7 +12,14 @@ import okhttp3.ResponseBody
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Element
 import org.jsoup.nodes.TextNode
+import tw.kevinzhang.extension_api.model.Comment
 import tw.kevinzhang.extension_api.model.Paragraph
+import java.time.Instant
+import java.time.LocalDateTime
+import java.time.ZoneId
+
+private val TAIPEI = ZoneId.of("Asia/Taipei")
+private val PUSH_STAMP = Regex("""\((\d{1,2})/(\d{1,2}) (\d{1,2}):(\d{2}) (\S+)\)""")
 
 internal class PixmicatPostParser(
     private val urlParser: UrlParser,
@@ -27,8 +34,10 @@ internal class PixmicatPostParser(
         setContent(source)
         setPicture(source, httpUrl.host)
         builder.setUrl(httpUrl.toString())
-        builder.setPostId(urlParser.parsePostId(httpUrl)!!)
-        return builder.build()
+        val postId = urlParser.parsePostId(httpUrl)!!
+        builder.setPostId(postId)
+        val post = builder.build()
+        return post.copy(comments = parsePushPosts(source, postId, post.createdAt))
     }
 
     private fun setDetail(source: Element, httpUrl: HttpUrl) {
@@ -70,6 +79,33 @@ internal class PixmicatPostParser(
             }
         }
         builder.setContent(list)
+    }
+
+    /**
+     * 推文 (mod_pushpost) sit inside `.quote` as `表情 ＜內文　<font>(MM/DD HH:MM ID)</font>`.
+     * The stamp has no year, so it starts from the post's year and rolls forward whenever a push
+     * would otherwise predate the one before it (pushes are listed oldest first).
+     */
+    private fun parsePushPosts(source: Element, postId: String, postCreatedAt: Long): List<Comment> {
+        var cursor = Instant.ofEpochMilli(postCreatedAt).atZone(TAIPEI).toLocalDateTime()
+        return source.select(".quote div.push_par").mapIndexed { index, push ->
+            val stamp = PUSH_STAMP.find(push.selectFirst("font")?.text().orEmpty())
+            val text = push.clone().apply { select("font").remove() }.text().trim()
+            val createdAt = stamp?.destructured?.let { (month, day, hour, minute, _) ->
+                runCatching {
+                    var at = LocalDateTime.of(cursor.year, month.toInt(), day.toInt(), hour.toInt(), minute.toInt())
+                    if (at.isBefore(cursor)) at = at.plusYears(1)
+                    cursor = at
+                    at.atZone(TAIPEI).toInstant().toEpochMilli()
+                }.getOrNull()
+            }
+            Comment(
+                id = "$postId:push:$index",
+                author = stamp?.groupValues?.get(5),
+                createdAt = createdAt,
+                content = listOf(Paragraph.Text(text)),
+            )
+        }
     }
 
     private fun setPicture(source: Element, host: String) {
