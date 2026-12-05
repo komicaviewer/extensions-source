@@ -1,6 +1,8 @@
 package tw.kevinzhang.newshub.extension.twocat.komica2.session
 
-private val PACKED = Regex("""\}\('((?:[^'\\]|\\.)*)',(\d+),(\d+),'((?:[^'\\]|\\.)*)'\.split\('\|'\)""")
+/** JS string literals as an unrolled loop: `(?:a|b)*` recurses per character and overflows small stacks. */
+private const val JS_STRING = """([^'\\]*+(?:\\.[^'\\]*+)*+)"""
+private val PACKED = Regex("""\}\('$JS_STRING',(\d+),(\d+),'$JS_STRING'\.split\('\|'\)""")
 private val ENCODED = Regex("""\.qp\("([A-Za-z0-9+/]+)"\)""")
 private val VIDEO_SRC = Regex("""\.src='([^']+\.(?:mp4|webm))'""", RegexOption.IGNORE_CASE)
 /** The viewer page serves the file only to requests referred from 2cat.uk. */
