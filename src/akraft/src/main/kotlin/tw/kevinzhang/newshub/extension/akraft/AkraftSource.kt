@@ -18,9 +18,8 @@ class AkraftSource : SessionAwareSource {
     override val id = AkraftBoards.SOURCE_ID
     override val name = "Akraft"
     override val language = "zh-TW"
-    override val version = 2
+    override val version = 3
     override val iconUrl = "https://www.akraft.net/favicon.ico"
-    override val supportsCommentPagination = false
     override val alwaysUseRawImage = true
     override val needsLogin = false
 

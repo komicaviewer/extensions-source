@@ -5,7 +5,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import tw.kevinzhang.extension_api.Source
 
-/** Locks every value that protocol v2 exposes through the runtime descriptor. */
+/** Locks every value that protocol v3 exposes through the runtime descriptor. */
 fun assertSourceDescriptorContract(
     source: Source,
     id: String,
@@ -19,7 +19,6 @@ fun assertSourceDescriptorContract(
     assertEquals(language, source.language)
     assertEquals(version, source.version)
     assertNotNull(source.iconUrl)
-    assertFalse(source.supportsCommentPagination)
     assertEquals(alwaysUseRawImage, source.alwaysUseRawImage)
     assertFalse(source.needsLogin)
 }

@@ -17,13 +17,14 @@ import tw.kevinzhang.extension_api.AuthenticationSession
 import tw.kevinzhang.extension_api.SourceRuntime
 import tw.kevinzhang.extension_api.model.Comment
 import tw.kevinzhang.extension_api.model.CommentContinuation
+import tw.kevinzhang.extension_api.model.CommentSide
 import tw.kevinzhang.extension_api.model.ThreadSummary
 import tw.kevinzhang.newshub.extension.runtime.asTestSourceNetwork
 
 class GamerSourceCommentTest {
 
     @Test
-    fun `thread shows embedded comments newest first and offers the rest without another request`() = runTest {
+    fun `thread shows embedded comments oldest first and offers older ones above`() = runTest {
         val urls = mutableListOf<String>()
         val source = source { chain ->
             urls += chain.request().url.toString()
@@ -33,13 +34,15 @@ class GamerSourceCommentTest {
         val post = source.getThread(SUMMARY).posts.single()
 
         assertEquals(1, urls.size)
-        assertEquals(listOf("303", "302"), post.comments.map(Comment::id))
-        assertEquals("最新留言", (post.comments.first().content.single() as tw.kevinzhang.extension_api.model.Paragraph.Text).content)
-        assertEquals("小明", post.comments.first().author)
-        assertEquals(1_764_946_800_000L, post.comments.first().createdAt)
+        assertEquals(listOf("302", "303"), post.comments.map(Comment::id))
+        assertEquals("最新留言", (post.comments.last().content.single() as tw.kevinzhang.extension_api.model.Paragraph.Text).content)
+        assertEquals("小明", post.comments.last().author)
+        assertEquals(1_764_946_800_000L, post.comments.last().createdAt)
         val continuation = post.commentContinuations.orEmpty().single()
         assertEquals(115, continuation.remainingCount)
         assertEquals(null, continuation.parentId)
+        assertEquals(null, continuation.anchorCommentId)
+        assertEquals(CommentSide.BEFORE, continuation.side)
     }
 
     @Test
@@ -63,9 +66,10 @@ class GamerSourceCommentTest {
         assertEquals("1", urls.last().queryParameter("bsn"))
         assertEquals("123", urls.last().queryParameter("snB"))
 
+        assertEquals(CommentSide.BEFORE, first.continuations.single().side)
         val second = source.getCommentContinuation(post, first.continuations.single())
         assertEquals("299", urls.last().queryParameter("next_snC"))
-        assertEquals(listOf("299", "1"), second.comments.map(Comment::id))
+        assertEquals(listOf("1", "299"), second.comments.map(Comment::id))
         assertTrue(second.continuations.isEmpty())
     }
 

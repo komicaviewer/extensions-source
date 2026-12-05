@@ -108,8 +108,8 @@ def validate_manifest(
             raise ValueError(
                 f"legacy login service metadata is forbidden: {sorted(legacy_service_metadata)}",
             )
-        if values.get(PROTOCOL_KEY) != "2":
-            raise ValueError(f"Source service protocol must equal 2: {name}")
+        if values.get(PROTOCOL_KEY) != "3":
+            raise ValueError(f"Source service protocol must equal 3: {name}")
         descriptor = {field: values.get(key) for field, key in SOURCE_KEYS.items()}
         if any(not value for value in descriptor.values()):
             raise ValueError(f"Source service metadata is incomplete: {name}")

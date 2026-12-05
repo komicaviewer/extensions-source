@@ -21,9 +21,8 @@ class TwocatSource : SessionAwareSource {
     override val id = TwocatBoardCatalog.SOURCE_ID
     override val name = "Twocat"
     override val language = "zh-TW"
-    override val version = 3
+    override val version = 4
     override val iconUrl: String = "https://2cat.uk/futaba.ico"
-    override val supportsCommentPagination = false
     override val alwaysUseRawImage = true
     override val needsLogin = false
     private lateinit var client: OkHttpClient
