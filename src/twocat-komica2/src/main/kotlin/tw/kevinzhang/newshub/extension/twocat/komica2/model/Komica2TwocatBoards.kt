@@ -31,5 +31,8 @@ internal object Komica2TwocatBoards {
     /** 2cat.org and www.2cat.org share Pixmicat's zero-based paging and the komica2 Referer. */
     fun isTwocatHost(host: String?): Boolean = host == "2cat.org" || host == "www.2cat.org"
 
+    /** touhoux moved to its own board software that pages with `page`; the others keep `page_num`. Both are zero-based. */
+    fun pageParameter(boardPath: String): String = if (boardPath.startsWith("/touhoux/")) "page" else "page_num"
+
     fun gated(boardUrl: String): TwocatGatedBoard? = gatedByUrl[boardUrl]
 }

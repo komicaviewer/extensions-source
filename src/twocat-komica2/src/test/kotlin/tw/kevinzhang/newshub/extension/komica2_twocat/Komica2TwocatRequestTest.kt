@@ -17,9 +17,18 @@ class Komica2TwocatRequestTest {
         val thirdPage = engine.createThreadSummariesRequestBuilder(board).setPage(3).build()
 
         assertEquals("https://2cat.org/touhoux/pixmicat.php", firstPage.url.toString())
-        assertEquals("https://2cat.org/touhoux/pixmicat.php?page_num=1", secondPage.url.toString())
-        assertEquals("https://2cat.org/touhoux/pixmicat.php?page_num=2", thirdPage.url.toString())
+        assertEquals("https://2cat.org/touhoux/pixmicat.php?page=1", secondPage.url.toString())
+        assertEquals("https://2cat.org/touhoux/pixmicat.php?page=2", thirdPage.url.toString())
         assertEquals("https://komica2.cc/mainmenu2022.html", secondPage.header("Referer"))
+    }
+
+    @Test
+    fun `hiso keeps the pixmicat page_num parameter`() {
+        val hiso = Komica2TwocatBoards.all.single { it.url == "https://2cat.org/hiso/pixmicat.php" }
+
+        val secondPage = engine.createThreadSummariesRequestBuilder(hiso).setPage(2).build()
+
+        assertEquals("https://2cat.org/hiso/pixmicat.php?page_num=1", secondPage.url.toString())
     }
 
     @Test

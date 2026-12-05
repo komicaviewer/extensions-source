@@ -27,11 +27,12 @@ internal class Komica2PixmicatThreadSummariesRequestBuilder : ThreadSummariesReq
     override fun setPage(page: Int?): Komica2PixmicatThreadSummariesRequestBuilder {
         val board = boardUrl
         if (board != null && Komica2TwocatBoards.isTwocatHost(board.host)) {
+            val pageParameter = Komica2TwocatBoards.pageParameter(board.encodedPath)
             val requestUrl = board.newBuilder().apply {
                 if (page == null || page <= 1) {
-                    removeAllQueryParameters("page_num")
+                    removeAllQueryParameters(pageParameter)
                 } else {
-                    setQueryParameter("page_num", (page - 1).toString())
+                    setQueryParameter(pageParameter, (page - 1).toString())
                 }
             }.build()
             return setUrl(requestUrl)
