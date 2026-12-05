@@ -232,6 +232,13 @@ steps:
     waitFor: [materialize-publisher-signing-bundle]
     args: [-ceu, 'grep -qx mobile01 /workspace/plan/modules || exit 0; python3 /workspace/source/scripts/sign_release_bundle.py --module mobile01 --input-dir /workspace/unsigned --output-dir /workspace/apks --apksigner /workspace/android-build-tools/apksigner --credentials-file /workspace/secure/publisher/signing/mobile01.json']
 
+  - id: sign-nmbxd
+    name: ${_ANDROID_BUILDER_IMAGE}
+    entrypoint: bash
+    timeout: 300s
+    waitFor: [materialize-publisher-signing-bundle]
+    args: [-ceu, 'grep -qx nmbxd /workspace/plan/modules || exit 0; python3 /workspace/source/scripts/sign_release_bundle.py --module nmbxd --input-dir /workspace/unsigned --output-dir /workspace/apks --apksigner /workspace/android-build-tools/apksigner --credentials-file /workspace/secure/publisher/signing/nmbxd.json']
+
   - id: sign-ptt
     name: ${_ANDROID_BUILDER_IMAGE}
     entrypoint: bash
@@ -335,7 +342,7 @@ steps:
     name: ${_ANDROID_BUILDER_IMAGE}
     entrypoint: bash
     timeout: 120s
-    waitFor: [sign-eyny, sign-gamer, sign-hackernews, sign-komica, sign-komica2, sign-mobile01, sign-ptt]
+    waitFor: [sign-eyny, sign-gamer, sign-hackernews, sign-komica, sign-komica2, sign-mobile01, sign-nmbxd, sign-ptt]
     env:
       - GITHUB_APP_ID=${_PUBLISHER_GITHUB_APP_ID}
       - GITHUB_APP_INSTALLATION_ID=${_PUBLISHER_GITHUB_APP_INSTALLATION_ID}
