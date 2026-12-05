@@ -9,6 +9,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 import tw.kevinzhang.extension_api.model.BoardPageRequest
 import tw.kevinzhang.extension_api.model.BoardQuery
+import tw.kevinzhang.extension_api.model.Paragraph
 import tw.kevinzhang.extension_api.model.ThreadSummary
 import tw.kevinzhang.newshub.extension.twocat.komica2.model.Komica2TwocatBoards
 import tw.kevinzhang.newshub.extension.runtime.asTestSourceRuntime
@@ -22,7 +23,7 @@ class Komica2TwocatSourceTest {
     fun `source version is incremented and board catalog has no categories`() = runBlocking {
         val source = Komica2TwocatSource()
 
-        assertEquals(7, source.version)
+        assertEquals(8, source.version)
         assertEquals(emptyList<Any>(), source.getBoardCategories())
         assertEquals(Komica2TwocatBoards.all, source.getBoardPage(BoardPageRequest(pageSize = 50)).boards)
         assertEquals(listOf(board), source.getBoardPage(BoardPageRequest(BoardQuery(text = "東方"))).boards)
@@ -98,6 +99,50 @@ class Komica2TwocatSourceTest {
         assertEquals("https://2cat.uk/hanime/?res=18734", thread.id)
         assertEquals("https://2cat.uk/webgame2/?res=18734", fake.requests.last())
     }
+
+    @Test
+    fun `gated video plays its cached file even behind a cached 404 and keeps the thumbnail in summaries`() = runBlocking {
+        val playable = "https://img.2cat.uk/gifura/src/1792014381821.mp4"
+        val broken = "https://img.2cat.uk/gifura/src/1792014381822.mp4"
+        val fake = FakeTwocat().apply {
+            pages = { slug, _ -> if (slug == "gifura") gifuraPage(playable, broken) else null }
+            viewers = mapOf(playable to resource("gifura-viewer.html"))
+            cachedMisses = setOf(playable)
+        }
+        val source = Komica2TwocatSource().apply { onAttach(fake.client.asTestSourceRuntime()) }
+
+        val summary = source.getThreadSummaries(gifura, page = 1).single()
+        val post = source.getThread(summary).posts.single()
+
+        val thumb = "https://img.2cat.uk/gifura/thumb/1792014381821s.jpg"
+        assertEquals(thumb, summary.thumbnail)
+        assertEquals(false, summary.previewContent.any { it is Paragraph.VideoInfo })
+        assertEquals(thumb, post.thumbnail)
+        assertEquals(
+            listOf(
+                Paragraph.VideoInfo("https://img.2cat.uk/cache/1792014381821.c279cbf53bcfbb87d32f85d60eae649c.mp4"),
+                Paragraph.ImageInfo(
+                    "https://img.2cat.uk/gifura/thumb/1792014381822s.jpg",
+                    "https://img.2cat.uk/gifura/thumb/1792014381822s.jpg",
+                ),
+            ),
+            post.content.filter { it is Paragraph.ImageInfo || it is Paragraph.VideoInfo },
+        )
+    }
+
+    private val gifura = Komica2TwocatBoards.all.single { it.url == "https://2cat.org/~gifura/" }
+
+    private fun gifuraPage(vararg videos: String) = """
+        <html><head><title>短片裏 / GIF裏</title></head><body><div id="threads">
+          <div class="threadpost" id="r49301">
+            ${videos.joinToString("") { """<a href="#" title="${it.substringAfterLast('/')}" class="imglink"><img class="img"></a>""" }}
+            <span class="title">Fixture</span> [26/10/15(四)05:46 ID:fixture]
+            <a href="/gifura/?res=49301&amp;no=49301" class="report-btn">檢舉</a>
+            <a href="javascript:quote(49301);" class="qlink">No.49301</a>
+            <div class="quote">fixture</div>
+          </div>
+        </div></body></html>
+    """.trimIndent()
 
     @Test
     fun `hiso board uses plain pixmicat request`() = runBlocking {

@@ -188,9 +188,9 @@
           "service": "tw.kevinzhang.newshub.extension.komica2.TwocatExtensionService",
           "protocol": 2,
           "policyVersion": 2,
-          "exactHosts": ["2cat.org", "2cat.uk"],
+          "exactHosts": ["2cat.org", "2cat.uk", "img.2cat.uk"],
           "namedCapabilities": ["external_link", "resource_read"],
-          "policyHash": "3f76262f9bbbf4193a8405adda91d715437b3802088caa76f6948e38338f64c4"
+          "policyHash": "cea4f854ae7947812ee423678ad4c73fc7e23bb0ab5727c2b4fa1d95b4b2a7bf"
         },
         {
           "module": "sora-komica2",

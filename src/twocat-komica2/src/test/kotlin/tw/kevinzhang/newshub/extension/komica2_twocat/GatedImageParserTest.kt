@@ -9,21 +9,32 @@ import tw.kevinzhang.newshub.extension.twocat.komica2.pixmicat.Komica2PixmicatEn
 
 class GatedImageParserTest {
     @Test
-    fun `script-filled attachment resolves to the thumbnail of its real board`() {
-        for (name in listOf("1796316438623.jpg", "1796321599823.mp4")) {
-            val engine = Komica2PixmicatEngine()
-            // Gated pages are served under a random decoy path, never the real board slug.
-            val request = Request.Builder().url("https://2cat.uk/granblue/").build()
+    fun `script-filled image resolves to the thumbnail of its real board`() {
+        val post = parse("1796316438623.jpg")
 
-            val post = engine.createThreadSummariesParser(engine.createUrlParser())
-                .parse(page(name).toResponseBody(), request)
-                .single()
+        val expected = "https://img.2cat.uk/futa/thumb/1796316438623s.jpg"
+        val image = post.content.filterIsInstance<Paragraph.ImageInfo>().single()
+        assertEquals(expected, image.thumb)
+        assertEquals(expected, image.raw)
+    }
 
-            val expected = "https://img.2cat.uk/futa/thumb/${name.substringBefore('.')}s.jpg"
-            val image = post.content.filterIsInstance<Paragraph.ImageInfo>().single()
-            assertEquals(expected, image.thumb)
-            assertEquals(expected, image.raw)
+    @Test
+    fun `script-filled video keeps its viewer page on the real board`() {
+        for (name in listOf("1796321599823.mp4", "1796321599824.webm")) {
+            val post = parse(name)
+
+            assertEquals(
+                listOf(Paragraph.VideoInfo("https://img.2cat.uk/futa/src/$name")),
+                post.content.filter { it is Paragraph.ImageInfo || it is Paragraph.VideoInfo },
+            )
         }
+    }
+
+    private fun parse(name: String) = Komica2PixmicatEngine().let { engine ->
+        // Gated pages are served under a random decoy path, never the real board slug.
+        engine.createThreadSummariesParser(engine.createUrlParser())
+            .parse(page(name).toResponseBody(), Request.Builder().url("https://2cat.uk/granblue/").build())
+            .single()
     }
 
     private fun page(name: String) = """

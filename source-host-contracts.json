@@ -331,11 +331,12 @@
       "namedCapabilities": ["external_link", "resource_read"],
       "surfaces": {
         "request": {
-          "exactHttpsHosts": ["2cat.org", "2cat.uk"],
+          "exactHttpsHosts": ["2cat.org", "2cat.uk", "img.2cat.uk"],
           "blockedHttpHosts": [],
           "rules": [
             {"exactHttpsHosts": ["2cat.org"], "methods": ["GET"], "pathPrefixes": ["/hiso/", "/touhoux/"], "credentialed": false},
-            {"exactHttpsHosts": ["2cat.uk"], "methods": ["GET"], "pathPrefixes": ["/"], "credentialed": true}
+            {"exactHttpsHosts": ["2cat.uk"], "methods": ["GET"], "pathPrefixes": ["/"], "credentialed": true},
+            {"exactHttpsHosts": ["img.2cat.uk"], "methods": ["GET"], "pathPrefixes": ["/futa/src/", "/gifura/src/", "/hanime/src/", "/know/src/", "/toy/src/"], "credentialed": false}
           ],
           "dynamicFromContent": false,
           "evidence": [

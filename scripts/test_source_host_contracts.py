@@ -3,6 +3,7 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
+import re
 from pathlib import Path
 import tempfile
 import unittest
@@ -134,13 +135,18 @@ class SourceHostContractTest(unittest.TestCase):
         self.assertEqual(self.contract["_catalogSources"][sora["id"]]["policyHash"],
                          policy_sha256(sora))
 
-    def test_komica2_twocat_image_host_is_authorized_only_for_resources(self) -> None:
+    def test_komica2_twocat_image_host_requests_only_gated_video_viewers(self) -> None:
         twocat = next(source for source in self.contract["sources"]
                       if source["id"] == "tw.kevinzhang.komica2.twocat")
         policy = network_policy(twocat)
         self.assertIn("img.2cat.uk", policy["resource"]["exactHosts"])
-        for rule in policy["request"]["rules"]:
-            self.assertNotIn("img.2cat.uk", rule["exactHosts"])
+        image_rules = [rule for rule in policy["request"]["rules"] if "img.2cat.uk" in rule["exactHosts"]]
+        self.assertEqual(1, len(image_rules))
+        self.assertEqual(["img.2cat.uk"], image_rules[0]["exactHosts"])
+        operation = image_rules[0]["operation"]
+        self.assertEqual(["GET"], operation["methods"])
+        self.assertFalse(operation["credentialed"])
+        self.assertTrue(all(re.fullmatch(r"/[a-z]+/src/", prefix) for prefix in operation["pathPrefixes"]))
         self.assertNotIn("img.2cat.uk", policy["auth"]["exactHosts"])
         self.assertNotIn("img.2cat.uk", policy["external"]["exactHosts"])
         self.assertEqual(self.contract["_catalogSources"][twocat["id"]]["policyHash"],
