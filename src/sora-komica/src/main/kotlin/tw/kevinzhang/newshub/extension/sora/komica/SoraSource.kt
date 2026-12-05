@@ -20,7 +20,7 @@ class SoraSource : SessionAwareSource {
     override val id = SoraBoardCatalog.SOURCE_ID
     override val name = "Sora"
     override val language = "zh-TW"
-    override val version = 7
+    override val version = 8
     override val iconUrl: String = "https://komica1.org/favicon.ico"
     override val supportsCommentPagination = false
     override val alwaysUseRawImage = true
