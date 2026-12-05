@@ -102,7 +102,7 @@ NEWSHUB_API_CHECKOUT=/absolute/path/to/pinned/NewsHub
   $(python3 scripts/release_catalog.py gradle-tasks)
 ```
 
-NewsHub checkout 與 JitPack dependency 必須固定為 commit `d88b22fbf1a47dee4a3262f918b81549e2c7242d`。此版本包含看板目錄情境世代、依 Host package 區分的綁定權限、protocol v2 runtime descriptor、Host policy v2、typed access failure 、accepted artifact compatibility window 、in-app WebView 頁面請求（getWebPageRequest）與貼文留言 continuation（Post.commentContinuations）、留言表態（Comment.reaction）；candidate、publish 與本機非 override 建置必須使用同一個 exact SHA。
+NewsHub checkout 與 JitPack dependency 必須固定為 commit `0d1ba0bf645f8f55cab4cea3fce5173753ad75e2`。此版本包含看板目錄情境世代、依 Host package 區分的綁定權限、protocol v3 runtime descriptor、Host policy v2、typed access failure 、accepted artifact compatibility window 、in-app WebView 頁面請求（getWebPageRequest）與錨點式貼文留言 continuation（Post.commentContinuations、CommentContinuation.anchorCommentId／side）、留言表態（Comment.reaction）；candidate、publish 與本機非 override 建置必須使用同一個 exact SHA。
 
 ## 使用 GCP Cloud Build 發布
 
