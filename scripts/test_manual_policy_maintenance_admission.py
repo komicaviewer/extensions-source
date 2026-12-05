@@ -354,6 +354,76 @@ class ManualPolicyMaintenanceAdmissionTest(unittest.TestCase):
             with self.assertRaisesRegex(admission.AdmissionError, "other authority"):
                 admission.validate_protocol_v2_migration(self.base, self.candidate)
 
+    def write_protocol_v3_migration(self, before=2, after=3):
+        base_policy = copy.deepcopy(self.base_policy)
+        candidate_policy = copy.deepcopy(self.base_policy)
+        base_policy["releases"]["tw.example.extension"]["sources"][0]["protocol"] = before
+        candidate_policy["releases"]["tw.example.extension"]["sources"][0]["protocol"] = after
+        files = {
+            "policy/README.md": "candidate policy readme",
+            "policy/admission_gate.py": "candidate gate",
+            "policy/admission_policy.json": json.dumps(candidate_policy),
+            "policy/test_admission_gate.py": "candidate gate tests",
+            "policy/test_trusted_metadata.py": "candidate tests",
+            "policy/trusted_metadata.py": "candidate verifier",
+        }
+        for relative, content in files.items():
+            base_path = self.base / relative
+            candidate_path = self.candidate / relative
+            base_path.parent.mkdir(parents=True, exist_ok=True)
+            candidate_path.parent.mkdir(parents=True, exist_ok=True)
+            if relative == "policy/admission_policy.json":
+                base_path.write_text(json.dumps(base_policy), encoding="utf-8")
+            else:
+                base_path.write_text("base " + relative, encoding="utf-8")
+            candidate_path.write_text(content, encoding="utf-8")
+        return {
+            relative: hashlib.sha256((self.candidate / relative).read_bytes()).hexdigest()
+            for relative in files
+        }
+
+    def v3_patches(self, hashes, heads=("base-sha", "head-sha")):
+        return (
+            mock.patch.object(admission, "PROTOCOL_V3_MIGRATION_HASHES", hashes),
+            mock.patch.object(admission, "git_head", side_effect=list(heads)),
+            mock.patch.object(admission, "PROTOCOL_V3_MIGRATION_BASE_SHA", "base-sha"),
+            mock.patch.object(admission, "PROTOCOL_V3_MIGRATION_HEAD_SHA", "head-sha"),
+        )
+
+    def test_accepts_only_exact_protocol_v3_migration(self):
+        hashes = self.write_protocol_v3_migration()
+        a, b, c, d = self.v3_patches(hashes)
+        with a, b, c, d:
+            self.assertEqual(
+                sorted(hashes),
+                admission.validate_protocol_v3_migration(self.base, self.candidate),
+            )
+
+    def test_protocol_v3_migration_rejects_wrong_base(self):
+        hashes = self.write_protocol_v3_migration()
+        a, b, c, d = self.v3_patches(hashes, heads=("other-base", "head-sha"))
+        with a, b, c, d:
+            with self.assertRaisesRegex(admission.AdmissionError, "v3 migration base SHA mismatch"):
+                admission.validate_protocol_v3_migration(self.base, self.candidate)
+
+    def test_protocol_v3_migration_rejects_other_protocol_steps(self):
+        for before, after in ((1, 3), (2, 4)):
+            with self.subTest(before=before, after=after):
+                hashes = self.write_protocol_v3_migration(before, after)
+                a, b, c, d = self.v3_patches(hashes)
+                with a, b, c, d:
+                    with self.assertRaisesRegex(admission.AdmissionError, "not exactly 2 to 3"):
+                        admission.validate_protocol_v3_migration(self.base, self.candidate)
+
+    def test_protocol_v3_migration_rejects_extra_path(self):
+        hashes = self.write_protocol_v3_migration()
+        (self.base / "README.md").write_text("old", encoding="utf-8")
+        (self.candidate / "README.md").write_text("new", encoding="utf-8")
+        a, b, c, d = self.v3_patches(hashes)
+        with a, b, c, d:
+            with self.assertRaisesRegex(admission.AdmissionError, "forbidden paths"):
+                admission.validate_protocol_v3_migration(self.base, self.candidate)
+
 
 if __name__ == "__main__":
     unittest.main()

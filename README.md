@@ -68,7 +68,7 @@ PTT 會把每篇文章保留為 `Post`，推文保留為 `Comment`。內部 page
     <intent-filter>
         <action android:name="tw.kevinzhang.newshub.extension.SERVICE" />
     </intent-filter>
-    <meta-data android:name="newshub.extension.protocol" android:value="2" />
+    <meta-data android:name="newshub.extension.protocol" android:value="3" />
     <meta-data android:name="newshub.extension.source_id" android:value="example" />
     <meta-data android:name="newshub.extension.source_name" android:value="Example" />
     <meta-data android:name="newshub.extension.source_lang" android:value="en" />
