@@ -464,6 +464,45 @@
       }
     },
     {
+      "id": "tw.kevinzhang.newshub.extension.nmbxd",
+      "module": "nmbxd",
+      "namedCapabilities": ["external_link", "resource_read"],
+      "surfaces": {
+        "request": {
+          "exactHttpsHosts": ["www.nmbxd1.com"],
+          "blockedHttpHosts": [],
+          "rules": [{"exactHttpsHosts": ["www.nmbxd1.com"], "methods": ["GET"], "pathPrefixes": ["/Api/"], "credentialed": true}],
+          "dynamicFromContent": false,
+          "evidence": [
+            "src/nmbxd/src/main/kotlin/tw/kevinzhang/newshub/extension/nmbxd/NmbxdApi.kt",
+            "src/nmbxd/src/main/kotlin/tw/kevinzhang/newshub/extension/nmbxd/NmbxdUrls.kt",
+            "src/nmbxd/src/test/kotlin/tw/kevinzhang/newshub/extension/nmbxd/NmbxdApiTest.kt"
+          ]
+        },
+        "resource": {
+          "exactHttpsHosts": ["image.nmb.best", "www.nmbxd1.com"],
+          "dynamicFromContent": false,
+          "evidence": [
+            "src/nmbxd/src/main/kotlin/tw/kevinzhang/newshub/extension/nmbxd/NmbxdSource.kt",
+            "src/nmbxd/src/main/kotlin/tw/kevinzhang/newshub/extension/nmbxd/NmbxdUrls.kt"
+          ]
+        },
+        "external": {
+          "exactHttpsHosts": ["www.nmbxd1.com"],
+          "dynamicFromContent": true,
+          "evidence": [
+            "src/nmbxd/src/main/kotlin/tw/kevinzhang/newshub/extension/nmbxd/NmbxdContentParser.kt",
+            "src/nmbxd/src/main/kotlin/tw/kevinzhang/newshub/extension/nmbxd/NmbxdUrls.kt"
+          ]
+        },
+        "auth": {
+          "exactHttpsHosts": ["www.nmbxd1.com"],
+          "dynamicFromContent": false,
+          "evidence": ["src/nmbxd/src/main/kotlin/tw/kevinzhang/newshub/extension/nmbxd/NmbxdSource.kt"]
+        }
+      }
+    },
+    {
       "id": "tw.kevinzhang.newshub.extension.ptt",
       "module": "ptt",
       "namedCapabilities": ["external_link", "ptt_adult_consent_status", "resource_read"],

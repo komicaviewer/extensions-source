@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application
+        android:icon="@drawable/ic_launcher"
+        android:label="${extName}"
+        android:roundIcon="@drawable/ic_launcher">
+        <service
+            android:name=".NmbxdExtensionService"
+            android:exported="true"
+            android:isolatedProcess="true"
+            android:permission="${newshubBindPermission}"
+            android:process=":source_nmbxd">
+            <intent-filter><action android:name="tw.kevinzhang.newshub.extension.SERVICE" /></intent-filter>
+            <meta-data android:name="newshub.extension.protocol" android:value="3" />
+            <meta-data android:name="newshub.extension.source_id" android:value="tw.kevinzhang.newshub.extension.nmbxd" />
+            <meta-data android:name="newshub.extension.source_name" android:value="X岛" />
+            <meta-data android:name="newshub.extension.source_lang" android:value="zh-CN" />
+            <meta-data android:name="newshub.extension.source_base_url" android:value="https://www.nmbxd1.com" />
+        </service>
+    </application>
+</manifest>

@@ -1,6 +1,6 @@
 # Source host contract
 
-`source-host-contracts.json` 是 13 個官方 Source 的人工審核網路邊界，將 host 分成：
+`source-host-contracts.json` 是 14 個官方 Source 的人工審核網路邊界，將 host 分成：
 
 - `request`：extension 透過 Host broker 發出的唯讀 HTTP request。
 - `resource`：icon、圖片與影片等由內容模型交給 Host 載入的資源。
