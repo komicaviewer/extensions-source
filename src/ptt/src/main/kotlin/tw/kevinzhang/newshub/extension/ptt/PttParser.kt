@@ -134,7 +134,9 @@ internal class PttParser(private val clock: Clock = Clock.system(TAIPEI)) {
                 "a" -> appendAnchor(node, style, richRuns, paragraphs)
                 "img" -> {
                     val raw = PttUrlPolicy.safeExternalUrl(node.absUrl("src"))
-                    if (raw != null && isImage(raw)) {
+                    // PTT's richcontent repeats the image already rendered for the link above it.
+                    val repeated = paragraphs.any { it is Paragraph.ImageInfo && it.raw == raw }
+                    if (raw != null && isImage(raw) && !repeated) {
                         flushRichText(richRuns, paragraphs)
                         paragraphs += Paragraph.ImageInfo(raw, raw)
                     }
