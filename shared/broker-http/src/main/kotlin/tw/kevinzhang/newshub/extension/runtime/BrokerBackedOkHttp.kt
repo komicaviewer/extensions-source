@@ -1,5 +1,6 @@
 package tw.kevinzhang.newshub.extension.runtime
 
+import java.io.IOException
 import kotlinx.coroutines.runBlocking
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.OkHttpClient
@@ -19,23 +20,32 @@ fun SourceRuntime.brokerBackedHttpClient(operation: String = NetworkOperations.S
     OkHttpClient.Builder()
         .addInterceptor { chain ->
             val request = chain.request()
-            val response = runBlocking {
-                network.execute(
-                    SourceNetworkRequest(
-                        operation = operation,
-                        method = request.method,
-                        url = request.url.toString(),
-                        headers = request.headers.toMultimap().mapValues { (_, values) ->
-                            values.joinToString(",")
-                        },
-                        body = request.body?.let { body ->
-                            okio.Buffer().use { buffer ->
-                                body.writeTo(buffer)
-                                buffer.readByteArray()
-                            }
-                        },
-                    ),
-                )
+            // OkHttp only reports IOException to the caller; anything else (notably the
+            // CancellationException a Host-cancelled request arrives as) is rethrown on the
+            // dispatcher thread and kills the isolated process.
+            val response = try {
+                runBlocking {
+                    network.execute(
+                        SourceNetworkRequest(
+                            operation = operation,
+                            method = request.method,
+                            url = request.url.toString(),
+                            headers = request.headers.toMultimap().mapValues { (_, values) ->
+                                values.joinToString(",")
+                            },
+                            body = request.body?.let { body ->
+                                okio.Buffer().use { buffer ->
+                                    body.writeTo(buffer)
+                                    buffer.readByteArray()
+                                }
+                            },
+                        ),
+                    )
+                }
+            } catch (error: IOException) {
+                throw error
+            } catch (error: Exception) {
+                throw IOException("Brokered request failed", error)
             }
             val headers = okhttp3.Headers.Builder().apply {
                 response.headers.forEach { (name, value) -> add(name, value) }
