@@ -8,7 +8,7 @@ data class GThreadSummary(
     val thumb: String?,
 
     /**
-     * 留言 + gp + bp 數
+     * 列表頁的「互動」數，即回應數（不含 GP）
      */
     val interactions: Int,
 

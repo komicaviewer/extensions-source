@@ -1,5 +1,6 @@
 package tw.kevinzhang.newshub.extension.gamer
 
+import tw.kevinzhang.extension_api.model.Board
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest
 import okhttp3.Interceptor
@@ -108,6 +109,32 @@ class GamerSourceAuthenticationTest {
         )
 
         assertTrue(source.validateSession())
+    }
+
+    @Test
+    fun `thread summaries expose Gamer interactions as reply count, blank when zero`() = runTest {
+        val rows = listOf(147, 0).joinToString("") { count ->
+            """
+                <tr class="b-list__row b-list-item b-imglist-item">
+                  <td><a href="C.php?bsn=60076&snA=$count"></a></td>
+                  <td>
+                    <p class="b-list__main__title">thread</p>
+                    <p class="b-list__brief">preview</p>
+                    <p class="b-list__count__number"><span title="互動：$count">$count</span><span title="人氣：2">2</span></p>
+                    <p class="b-list__count__user">author</p>
+                    <p class="b-list__time__edittime">now</p>
+                  </td>
+                </tr>
+            """.trimIndent()
+        }
+        val source = sourceWithResponse(body = "<table><tbody>$rows</tbody></table>")
+
+        val summaries = source.getThreadSummaries(
+            Board(sourceId = source.id, url = "https://forum.gamer.com.tw/B.php?bsn=60076", name = "board"),
+            page = 1,
+        )
+
+        assertEquals(listOf(147, null), summaries.map { it.replyCount })
     }
 
     private fun sourceWithResponse(
