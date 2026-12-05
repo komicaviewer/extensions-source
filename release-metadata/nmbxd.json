@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "name": "NewsHub: X岛",
+  "sources": [{
+    "className": "tw.kevinzhang.newshub.extension.nmbxd.NmbxdSource",
+    "id": "tw.kevinzhang.newshub.extension.nmbxd",
+    "name": "X岛",
+    "lang": "zh-CN",
+    "baseUrl": "https://www.nmbxd1.com"
+  }]
+}

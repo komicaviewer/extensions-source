@@ -24,6 +24,7 @@ listOf(
     "eyny-source",
     "gamer",
     "hackernews",
+    "nmbxd",
     "komica",
     "komica2",
     "mobile01",
