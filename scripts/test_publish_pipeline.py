@@ -9,7 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 HEAD = "a" * 40
-MODULES = ("eyny", "gamer", "hackernews", "komica", "komica2", "mobile01", "ptt")
+MODULES = ("eyny", "gamer", "hackernews", "komica", "komica2", "mobile01", "nmbxd", "ptt")
 
 
 def steps() -> dict[str, str]:

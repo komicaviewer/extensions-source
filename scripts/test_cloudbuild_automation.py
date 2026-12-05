@@ -309,7 +309,7 @@ class CloudBuildAutomationTest(unittest.TestCase):
         self.assertNotIn("retry", config.lower())
         self.assertIn("id: cleanup-private-material", config)
         self.assertIn("waitFor: [publish-exact-distribution-pr]", config)
-        for module in ("eyny", "gamer", "hackernews", "komica", "komica2", "mobile01", "ptt"):
+        for module in ("eyny", "gamer", "hackernews", "komica", "komica2", "mobile01", "nmbxd", "ptt"):
             self.assertIn(f"id: sign-{module}", config)
             self.assertIn(
                 f"--credentials-file /workspace/secure/publisher/signing/{module}.json",
