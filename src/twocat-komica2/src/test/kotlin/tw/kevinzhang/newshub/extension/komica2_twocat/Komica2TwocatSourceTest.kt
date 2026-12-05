@@ -23,7 +23,7 @@ class Komica2TwocatSourceTest {
     fun `source version is incremented and board catalog has no categories`() = runBlocking {
         val source = Komica2TwocatSource()
 
-        assertEquals(7, source.version)
+        assertEquals(8, source.version)
         assertEquals(emptyList<Any>(), source.getBoardCategories())
         assertEquals(Komica2TwocatBoards.all, source.getBoardPage(BoardPageRequest(pageSize = 50)).boards)
         assertEquals(listOf(board), source.getBoardPage(BoardPageRequest(BoardQuery(text = "東方"))).boards)
@@ -101,12 +101,13 @@ class Komica2TwocatSourceTest {
     }
 
     @Test
-    fun `gated video plays its cached file and keeps the thumbnail in summaries`() = runBlocking {
+    fun `gated video plays its cached file even behind a cached 404 and keeps the thumbnail in summaries`() = runBlocking {
         val playable = "https://img.2cat.uk/gifura/src/1792014381821.mp4"
         val broken = "https://img.2cat.uk/gifura/src/1792014381822.mp4"
         val fake = FakeTwocat().apply {
             pages = { slug, _ -> if (slug == "gifura") gifuraPage(playable, broken) else null }
             viewers = mapOf(playable to resource("gifura-viewer.html"))
+            cachedMisses = setOf(playable)
         }
         val source = Komica2TwocatSource().apply { onAttach(fake.client.asTestSourceRuntime()) }
 

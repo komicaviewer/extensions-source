@@ -3,6 +3,8 @@ package tw.kevinzhang.newshub.extension.twocat.komica2.session
 private val PACKED = Regex("""\}\('((?:[^'\\]|\\.)*)',(\d+),(\d+),'((?:[^'\\]|\\.)*)'\.split\('\|'\)""")
 private val ENCODED = Regex("""\.qp\("([A-Za-z0-9+/]+)"\)""")
 private val VIDEO_SRC = Regex("""\.src='([^']+\.(?:mp4|webm))'""", RegexOption.IGNORE_CASE)
+/** The viewer page serves the file only to requests referred from 2cat.uk. */
+internal const val VIEWER_REFERER = "https://2cat.uk/"
 private const val BASE64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
 
 /**

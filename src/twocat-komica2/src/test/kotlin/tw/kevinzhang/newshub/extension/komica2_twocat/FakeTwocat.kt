@@ -25,6 +25,8 @@ internal class FakeTwocat(
     var alwaysMismatch = false
     var pages: (slug: String, path: String) -> String? = { _, _ -> null }
     var viewers: Map<String, String> = emptyMap()
+    /** Viewer URLs whose Referer-less 404 sits in the CDN cache; only a distinct query reaches the origin. */
+    var cachedMisses: Set<String> = emptySet()
 
     val entryReferers = mutableListOf<String?>()
     val requests = mutableListOf<String>()
@@ -61,8 +63,14 @@ internal class FakeTwocat(
                     respond(request, 200, body)
                 }
             }
-            url.host == "img.2cat.uk" -> viewers[url.toString()]?.let { respond(request, 200, it) }
-                ?: respond(request, 404, "")
+            url.host == "img.2cat.uk" -> {
+                val viewer = url.newBuilder().query(null).build().toString()
+                val reachesOrigin = viewer !in cachedMisses || url.query != null
+                viewers[viewer]
+                    ?.takeIf { reachesOrigin && request.header("Referer") == "https://2cat.uk/" }
+                    ?.let { respond(request, 200, it) }
+                    ?: respond(request, 404, "")
+            }
             else -> respond(request, 404, "")
         }
     }
