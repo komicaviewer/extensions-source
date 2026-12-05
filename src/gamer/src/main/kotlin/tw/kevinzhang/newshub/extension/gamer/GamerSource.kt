@@ -48,7 +48,7 @@ class GamerSource : AuthenticatedSource {
     override val id = "tw.kevinzhang.newshub.extension.gamer"
     override val name = "Gamer 巴哈姆特"
     override val language = "zh-TW"
-    override val version = 9
+    override val version = 10
     override val iconUrl: String = "https://i2.bahamut.com.tw/apple-touch-icon-72x72.png"
     override val supportsCommentPagination: Boolean = false
     override val alwaysUseRawImage: Boolean = false
@@ -164,7 +164,9 @@ class GamerSource : AuthenticatedSource {
             val page = gamerApi.getCommentPage(
                 gamerApi.getRequestBuilder().setUrl(cursor.url()).build(),
             )
-            val comments = page.comments.map { it.toComment() }.filterNot { it.id in loadedIds }
+            val nickBySn = post.comments.associate { it.id to it.author.orEmpty() } +
+                page.comments.associate { it.sn to it.nick }
+            val comments = page.comments.map { it.toComment(nickBySn) }.filterNot { it.id in loadedIds }
             CommentPage(
                 comments = comments,
                 hasMore = false,
@@ -266,9 +268,12 @@ private fun GParagraph.toParagraph(): tw.kevinzhang.extension_api.model.Paragrap
 }
 
 /** Hot comments are older ones repeated on top; drop them while the full list can still load them in order. */
-private fun inlineComments(gPost: GPost): List<Comment> = gPost.inlineComments
-    .filter { gPost.comments <= 0 || it.type != HOT_COMMENT_TYPE }
-    .map { it.toComment() }
+private fun inlineComments(gPost: GPost): List<Comment> {
+    val nickBySn = gPost.inlineComments.associate { it.sn to it.nick }
+    return gPost.inlineComments
+        .filter { gPost.comments <= 0 || it.type != HOT_COMMENT_TYPE }
+        .map { it.toComment(nickBySn) }
+}
 
 private fun olderCommentsContinuation(gPost: GPost): List<CommentContinuation>? {
     if (gPost.comments <= 0 || gPost.bsn.isBlank()) return null
@@ -276,11 +281,11 @@ private fun olderCommentsContinuation(gPost: GPost): List<CommentContinuation>? 
     return listOf(CommentContinuation(cursor.token(), remainingCount = gPost.comments))
 }
 
-private fun GComment.toComment() = Comment(
+private fun GComment.toComment(nickBySn: Map<String, String>) = Comment(
     id = sn,
     author = nick,
     createdAt = parseGamerTime(wtime),
-    content = listOf(Paragraph.Text(content)),
+    content = commentParagraphs(content, nickBySn),
 )
 
 private val GAMER_TIME_ZONE: TimeZone = TimeZone.getTimeZone("Asia/Taipei")
