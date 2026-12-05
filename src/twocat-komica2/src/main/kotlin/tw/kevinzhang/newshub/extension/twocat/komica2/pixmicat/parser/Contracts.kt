@@ -10,6 +10,7 @@ import okhttp3.HttpUrl
 import okhttp3.Request
 import okhttp3.ResponseBody
 import org.jsoup.nodes.Element
+import tw.kevinzhang.extension_api.model.Comment
 import tw.kevinzhang.extension_api.model.Paragraph
 
 internal fun interface Parser<T> { fun parse(res: ResponseBody, req: Request): T }
@@ -33,6 +34,7 @@ internal interface PostHeadParser {
 internal data class ParsedPost(
     val id: String, val url: String, val title: String, val createdAt: Long,
     val poster: String, val replies: Int = 0, val content: List<Paragraph>,
+    val comments: List<Comment> = emptyList(),
 )
 internal class ParsedPostBuilder {
     private var id = ""; private var url = ""; private var title = ""; private var createdAt = 0L

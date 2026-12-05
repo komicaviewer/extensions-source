@@ -118,7 +118,7 @@ class Komica2TwocatSource : SessionAwareSource {
                     createdAt = post.createdAt,
                     thumbnail = post.content.filterIsInstance<Paragraph.ImageInfo>().firstOrNull()?.thumb,
                     content = post.content.map { it },
-                    comments = emptyList(),
+                    comments = post.comments,
                     replyCount = post.replies.takeIf { it > 0 },
                 )
             },
