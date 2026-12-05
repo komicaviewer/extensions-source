@@ -4,6 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import tw.kevinzhang.extension_api.model.CommentReaction
 import tw.kevinzhang.extension_api.model.Paragraph
 import tw.kevinzhang.extension_api.model.RichTextColor
 import tw.kevinzhang.extension_api.model.RichTextEmphasis
@@ -40,9 +41,14 @@ class PttParserTest {
         assertEquals("M.1720000000.A.ABC", post.id)
         assertEquals("alice (Alice)", post.author)
         assertEquals(3, post.comments.size)
-        assertEquals("推 很好", (post.comments[0].content.single() as Paragraph.Text).content)
-        assertEquals("噓 不同意", (post.comments[1].content.single() as Paragraph.Text).content)
-        assertEquals("→ 路過", (post.comments[2].content.single() as Paragraph.Text).content)
+        assertEquals(
+            listOf(CommentReaction.UP, CommentReaction.DOWN, CommentReaction.NEUTRAL),
+            post.comments.map { it.reaction },
+        )
+        assertEquals(
+            listOf("很好", "不同意", "路過"),
+            post.comments.map { (it.content.single() as Paragraph.Text).content },
+        )
         assertTrue(post.content.any { it is Paragraph.ImageInfo && it.raw == "https://i.imgur.com/example.jpg" })
         assertTrue(post.content.any { it is Paragraph.VideoInfo && it.site == Paragraph.VideoInfo.Site.YOUTUBE })
         assertTrue(post.content.filterIsInstance<Paragraph.RichText>().any { rich ->
@@ -86,7 +92,7 @@ class PttParserTest {
         assertFalse(runs.any { "批踢踢實業坊(ptt.cc)" in it.text || "※ 文章網址:" in it.text })
         assertEquals(1, post.content.filterIsInstance<Paragraph.ImageInfo>().size)
         assertEquals(1, post.content.filterIsInstance<Paragraph.VideoInfo>().size)
-        assertEquals("推 很好", (post.comments.single().content.single() as Paragraph.Text).content)
+        assertEquals("很好", (post.comments.single().content.single() as Paragraph.Text).content)
     }
 
     @Test

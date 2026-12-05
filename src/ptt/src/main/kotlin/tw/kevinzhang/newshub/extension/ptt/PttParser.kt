@@ -5,6 +5,7 @@ import org.jsoup.nodes.Element
 import org.jsoup.nodes.Node
 import org.jsoup.nodes.TextNode
 import tw.kevinzhang.extension_api.model.Comment
+import tw.kevinzhang.extension_api.model.CommentReaction
 import tw.kevinzhang.extension_api.model.Paragraph
 import tw.kevinzhang.extension_api.model.Post
 import tw.kevinzhang.extension_api.model.RichTextColor
@@ -63,12 +64,21 @@ internal class PttParser(private val clock: Clock = Clock.system(TAIPEI)) {
             val tag = push.selectFirst("span.push-tag")?.text()?.trim().orEmpty()
             val author = push.selectFirst("span.push-userid")?.text()?.trim()?.ifBlank { null }
             val content = push.selectFirst("span.push-content")?.text().orEmpty().removePrefix(":").trim()
-            val display = listOf(tag, content).filter { it.isNotBlank() }.joinToString(" ")
+            val reaction = when (tag) {
+                "推" -> CommentReaction.UP
+                "噓" -> CommentReaction.DOWN
+                "→" -> CommentReaction.NEUTRAL
+                else -> null
+            }
+            val display = listOfNotNull(tag.takeIf { reaction == null }, content)
+                .filter { it.isNotBlank() }
+                .joinToString(" ")
             Comment(
                 id = "$articleId:push:$index",
                 author = author,
                 createdAt = parsePttDate(push.selectFirst("span.push-ipdatetime")?.text()),
                 content = display.takeIf { it.isNotBlank() }?.let { listOf(Paragraph.Text(it)) } ?: emptyList(),
+                reaction = reaction,
             )
         }
         val article = main.clone().apply {
