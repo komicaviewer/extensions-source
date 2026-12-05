@@ -77,8 +77,8 @@ dependencies {
         testImplementation files(extensionApiAar)
     } else {
         // extension-api from the canonical NewsHub repository via JitPack
-        implementation 'com.github.komicaviewer.NewsHub:extension-api:2c07114be3d3ddbf88bd0b1bc8659c3bb78e3c3c'
-        testImplementation 'com.github.komicaviewer.NewsHub:extension-api:2c07114be3d3ddbf88bd0b1bc8659c3bb78e3c3c'
+        implementation 'com.github.komicaviewer.NewsHub:extension-api:d88b22fbf1a47dee4a3262f918b81549e2c7242d'
+        testImplementation 'com.github.komicaviewer.NewsHub:extension-api:d88b22fbf1a47dee4a3262f918b81549e2c7242d'
     }
     implementation 'com.squareup.okhttp3:okhttp:4.12.0'
     implementation 'com.squareup.okhttp3:logging-interceptor:4.12.0'
