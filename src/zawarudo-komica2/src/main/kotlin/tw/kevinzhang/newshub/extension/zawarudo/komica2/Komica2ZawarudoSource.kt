@@ -20,9 +20,8 @@ class Komica2ZawarudoSource : SessionAwareSource {
     override val id = ZawarudoBoards.SOURCE_ID
     override val name = "Komica2 Zawarudo"
     override val language = "zh-TW"
-    override val version = 3
+    override val version = 4
     override val iconUrl: String = "https://majeur.zawarudo.org/favicon.ico"
-    override val supportsCommentPagination = false
     override val alwaysUseRawImage = true
     override val needsLogin = false
 

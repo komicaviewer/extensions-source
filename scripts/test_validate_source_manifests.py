@@ -85,11 +85,11 @@ class SourceManifestValidationTest(unittest.TestCase):
             "legacy application metadata",
         )
 
-    def test_rejects_protocol_v1_service(self):
+    def test_rejects_protocol_v2_service(self):
         self._tamper(
+            'android:name="newshub.extension.protocol" android:value="3"',
             'android:name="newshub.extension.protocol" android:value="2"',
-            'android:name="newshub.extension.protocol" android:value="1"',
-            "protocol must equal 2",
+            "protocol must equal 3",
         )
 
     def test_rejects_legacy_login_service_metadata(self):

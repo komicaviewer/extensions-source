@@ -29,9 +29,8 @@ class EynySource : AuthenticatedSource, WebLoginUserAgentProvider {
     override val id = SOURCE_ID
     override val name = "EYNY 伊莉討論區"
     override val language = "zh-TW"
-    override val version = 4
+    override val version = 5
     override val iconUrl = "https://eyny.com/favicon.ico"
-    override val supportsCommentPagination = false
     override val alwaysUseRawImage = false
     override val needsLogin = false
     override val webLoginUserAgent = EYNY_USER_AGENT
