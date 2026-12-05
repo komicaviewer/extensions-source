@@ -145,16 +145,22 @@ internal class PixmicatPostParser(
     /**
      * Gated boards leave `href="#"` and a placeholder image for the site script to fill in, keeping
      * only the filename in `title`. The page itself is served under a decoy path, so the board slug
-     * comes from the post's own report link. Only the thumbnail is derivable: the original sits
-     * behind a viewer page, so the thumbnail also stands in as the raw image.
+     * comes from the post's own report link. An image's original sits behind a viewer page, so its
+     * thumbnail also stands in as the raw image; a video keeps its viewer page URL for the Source to
+     * resolve.
      */
     private fun addScriptFilledPictures(source: Element) {
         val slug = source.selectFirst("a.report-btn[href^=/]")?.attr("href")?.split('/')?.get(1) ?: return
         source.select("a.imglink[href=#][title]").forEach { link ->
-            val name = link.attr("title").substringBeforeLast('.')
+            val file = link.attr("title")
+            val name = file.substringBeforeLast('.')
             if (name.isEmpty()) return@forEach
-            val thumbnail = "https://img.2cat.uk/$slug/thumb/${name}s.jpg"
-            builder.addContent(Paragraph.ImageInfo(thumbnail, thumbnail))
+            if (file.isVideoUrl()) {
+                builder.addContent(Paragraph.VideoInfo("https://img.2cat.uk/$slug/src/$file"))
+            } else {
+                val thumbnail = "https://img.2cat.uk/$slug/thumb/${name}s.jpg"
+                builder.addContent(Paragraph.ImageInfo(thumbnail, thumbnail))
+            }
         }
     }
 }
@@ -195,6 +201,6 @@ fun String.isImageUrl(): Boolean {
 }
 
 fun String.isVideoUrl(): Boolean {
-    val videoExtensions = listOf(".webm")
+    val videoExtensions = listOf(".mp4", ".webm")
     return videoExtensions.any { lowercase().contains(it) }
 }
