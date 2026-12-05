@@ -16,6 +16,9 @@ data class GPost (
     val page: Int,
     val content: List<GParagraph>,
     val rawHtml: String,
+    val bsn: String = "",
+    /** Comments embedded in the thread page, newest first. */
+    val inlineComments: List<GComment> = emptyList(),
 )
 
 class GPostBuilder {
@@ -34,6 +37,16 @@ class GPostBuilder {
     private var content: List<GParagraph> = emptyList()
     private var page: Int= 0
     private var rawHtml: String = ""
+    private var bsn: String = ""
+    private var inlineComments: List<GComment> = emptyList()
+
+    fun setBsn(bsn: String) {
+        this.bsn = bsn
+    }
+
+    fun setInlineComments(comments: List<GComment>) {
+        this.inlineComments = comments
+    }
 
     fun setTitle(title: String): GPostBuilder {
         this.title = title
@@ -117,5 +130,7 @@ class GPostBuilder {
             page,
             content,
             rawHtml,
+            bsn,
+            inlineComments,
         )
 }

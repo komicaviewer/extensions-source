@@ -29,16 +29,12 @@ class GamerSourceThreadPageTest {
         val requestCount = AtomicInteger()
         val source = sourceWithInterceptor { chain ->
             requestCount.incrementAndGet()
-            val isCommentRequest = chain.request().url.encodedPath.endsWith("/ajax/moreCommend.php")
-            response(
-                chain = chain,
-                body = if (isCommentRequest) "{}" else THREAD_HTML,
-            )
+            response(chain = chain, body = THREAD_HTML)
         }
 
         val page = source.getThreadPage(SUMMARY, pageToken = null)
 
-        assertEquals(2, requestCount.get())
+        assertEquals(1, requestCount.get())
         assertEquals(null, page.nextPageToken)
         assertEquals(SUMMARY.id, page.metadata?.id)
         assertEquals(SUMMARY.id, page.metadata?.url)
