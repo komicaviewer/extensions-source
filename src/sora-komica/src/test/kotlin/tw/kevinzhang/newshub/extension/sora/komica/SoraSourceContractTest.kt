@@ -5,6 +5,6 @@ import tw.kevinzhang.newshub.extension.runtime.assertSourceDescriptorContract
 
 class SoraSourceContractTest {
     @Test fun `protocol v2 descriptor fields stay stable`() = assertSourceDescriptorContract(
-        SoraSource(), "tw.kevinzhang.komica.sora", "Sora", "zh-TW", 7, true,
+        SoraSource(), "tw.kevinzhang.komica.sora", "Sora", "zh-TW", 8, true,
     )
 }

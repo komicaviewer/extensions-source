@@ -17,42 +17,22 @@ internal object SoraBoardCatalog {
         board("綜合", "https://gaia.komica1.org/00b/pixmicat.php"),
         // 已併入綜合板，只剩分類檢視
         board("新番捏他", "https://gaia.komica1.org/00b/pixmicat2.php?c=%E6%96%B0%E7%95%AA%E6%8D%8F%E4%BB%96"),
-
-        // 本地版
-        board("四格", "https://gaia.komica1.org/42/pixmicat.php"),
-        board("女性角色", "https://gaia.komica1.org/19/pixmicat.php"),
-        board("男性角色", "https://gaia.komica1.org/38/pixmicat.php"),
-
-        // 連線板
-        board("新番實況", "https://gaia.komica1.org/78/pixmicat.php"),
-        board("歡樂惡搞", "https://iris.komica1.org/12/pixmicat.php"),
-
-        // 本地版
-        board("GIF", "https://iris.komica1.org/23/pixmicat.php"),
-
-        // 連線板
-        board("政治", "https://iris.komica1.org/67/pixmicat.php"),
-        board("模型", "https://gaia.komica1.org/09/pixmicat.php"),
-        board("蘿蔔", "https://gaia.komica1.org/15/pixmicat.php"),
-
-        // 連線二板
-        board("鋼普拉", "https://iris.komica1.org/61/pixmicat.php"),
-
-        // 連線板
-        board("軍武", "https://gaia.komica1.org/17/pixmicat.php"),
-        board("特攝", "https://gaia.komica1.org/13/pixmicat.php"),
-
-        // 影音
-        board("Vtuber", "https://gaia.komica1.org/74/pixmicat.php"),
-
-        // 本地版
-        board("奇幻/科幻", "https://gaia.komica1.org/60/pixmicat.php"),
-
-        // 連線板
-        board("掛圖", "https://iris.komica1.org/64/pixmicat.php"),
-
-        // 本地版
-        board("小說", "https://iris.komica1.org/35/pixmicat.php"),
+        board("四格", "https://gaia.komica1.org/00b/pixmicat2.php?c=%E5%9B%9B%E6%A0%BC"),
+        board("女性角色", "https://gaia.komica1.org/00b/pixmicat2.php?c=%E5%A5%B3%E6%80%A7%E8%A7%92%E8%89%B2"),
+        board("男性角色", "https://gaia.komica1.org/00b/pixmicat2.php?c=%E7%94%B7%E6%80%A7%E8%A7%92%E8%89%B2"),
+        board("新番實況", "https://gaia.komica1.org/00b/pixmicat2.php?c=%E6%96%B0%E7%95%AA%E5%AF%A6%E6%B3%81"),
+        board("歡樂惡搞", "https://gaia.komica1.org/00b/pixmicat2.php?c=%E6%AD%A1%E6%A8%82%E6%83%A1%E6%90%9E"),
+        board("GIF", "https://gaia.komica1.org/00b/pixmicat2.php?c=GIF"),
+        board("政治", "https://gaia.komica1.org/00b/pixmicat2.php?c=%E6%94%BF%E6%B2%BB"),
+        board("模型", "https://gaia.komica1.org/00b/pixmicat2.php?c=%E6%A8%A1%E5%9E%8B"),
+        board("蘿蔔", "https://gaia.komica1.org/00b/pixmicat2.php?c=%E8%98%BF%E8%94%94"),
+        board("鋼普拉", "https://gaia.komica1.org/00b/pixmicat2.php?c=%E9%8B%BC%E6%99%AE%E6%8B%89"),
+        board("軍武", "https://gaia.komica1.org/00b/pixmicat2.php?c=%E8%BB%8D%E6%AD%A6"),
+        board("特攝", "https://gaia.komica1.org/00b/pixmicat2.php?c=%E7%89%B9%E6%94%9D"),
+        board("Vtuber", "https://gaia.komica1.org/00b/pixmicat2.php?c=VTuber"),
+        board("奇幻/科幻", "https://gaia.komica1.org/00b/pixmicat2.php?c=%E5%A5%87%E5%B9%BB%E7%A7%91%E5%B9%BB"),
+        board("掛圖", "https://gaia.komica1.org/00b/pixmicat2.php?c=%E6%8E%9B%E5%9C%96"),
+        board("小說", "https://gaia.komica1.org/00b/pixmicat2.php?c=%E5%B0%8F%E8%AA%AA"),
 
         // 專題板
         board("人外", "https://komica.dbfoxtw.me/jingai/pixmicat.php"),
@@ -98,6 +78,22 @@ internal object SoraBoardCatalog {
     private val movedBoards = mapOf(
         "https://gita.komica1.org/00b/pixmicat.php" to "綜合",
         "https://gaia.komica1.org/79/pixmicat.php" to "新番捏他",
+        "https://gaia.komica1.org/42/pixmicat.php" to "四格",
+        "https://gaia.komica1.org/19/pixmicat.php" to "女性角色",
+        "https://gaia.komica1.org/38/pixmicat.php" to "男性角色",
+        "https://gaia.komica1.org/78/pixmicat.php" to "新番實況",
+        "https://iris.komica1.org/12/pixmicat.php" to "歡樂惡搞",
+        "https://iris.komica1.org/23/pixmicat.php" to "GIF",
+        "https://iris.komica1.org/67/pixmicat.php" to "政治",
+        "https://gaia.komica1.org/09/pixmicat.php" to "模型",
+        "https://gaia.komica1.org/15/pixmicat.php" to "蘿蔔",
+        "https://iris.komica1.org/61/pixmicat.php" to "鋼普拉",
+        "https://gaia.komica1.org/17/pixmicat.php" to "軍武",
+        "https://gaia.komica1.org/13/pixmicat.php" to "特攝",
+        "https://gaia.komica1.org/74/pixmicat.php" to "Vtuber",
+        "https://gaia.komica1.org/60/pixmicat.php" to "奇幻/科幻",
+        "https://iris.komica1.org/64/pixmicat.php" to "掛圖",
+        "https://iris.komica1.org/35/pixmicat.php" to "小說",
     )
 
     fun findByUrl(url: String): Board {
