@@ -28,7 +28,7 @@ class PttSource : AuthenticatedSource {
     override val id: String = PttBoardCatalog.SOURCE_ID
     override val name: String = "PTT 批踢踢實業坊"
     override val language: String = "zh-TW"
-    override val version: Int = 7
+    override val version: Int = 8
     override val iconUrl: String = "https://www.ptt.cc/favicon.ico"
     override val alwaysUseRawImage: Boolean = true
     // Public boards work without a cookie. The AuthSpec is solely for PTT's over-18 gate.

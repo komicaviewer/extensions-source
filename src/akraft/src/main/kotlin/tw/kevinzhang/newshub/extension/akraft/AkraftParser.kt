@@ -108,9 +108,16 @@ internal class AkraftParser {
             }
         }
         contentRoot.select("iframe[src]").forEach { frame ->
-            absoluteUrl(pageUrl, frame.attr("src")).takeIf { it.isNotBlank() }?.let { result += Paragraph.VideoInfo(it) }
+            absoluteUrl(pageUrl, frame.attr("src")).takeIf { it.isNotBlank() }?.let { result += videoInfo(it) }
         }
         return result.distinct()
+    }
+
+    private fun videoInfo(url: String): Paragraph.VideoInfo {
+        val host = url.substringAfter("://", "").substringBefore('/').substringBefore(':').lowercase()
+        val youtube = host == "youtu.be" || host == "youtube.com" || host.endsWith(".youtube.com") ||
+            host == "youtube-nocookie.com" || host.endsWith(".youtube-nocookie.com")
+        return Paragraph.VideoInfo(url, if (youtube) Paragraph.VideoInfo.Site.YOUTUBE else Paragraph.VideoInfo.Site.OTHER)
     }
 
     private fun addContentElement(element: Element, pageUrl: String, result: MutableList<Paragraph>) {
@@ -122,7 +129,7 @@ internal class AkraftParser {
                 if (raw.isNotBlank()) result += Paragraph.ImageInfo(raw = raw)
             }
             "iframe" -> absoluteUrl(pageUrl, element.attr("src")).takeIf { it.isNotBlank() }
-                ?.let { result += Paragraph.VideoInfo(it) }
+                ?.let { result += videoInfo(it) }
             else -> {
                 val text = element.text().trim()
                 val replyId = REPLY_PATTERN.matchEntire(text)?.groupValues?.get(1)

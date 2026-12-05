@@ -52,6 +52,9 @@ class PttParserTest {
         assertTrue(post.content.any { it is Paragraph.ImageInfo && it.raw == "https://i.imgur.com/example.jpg" })
         assertTrue(post.content.any { it is Paragraph.VideoInfo && it.site == Paragraph.VideoInfo.Site.YOUTUBE })
         assertTrue(post.content.filterIsInstance<Paragraph.RichText>().any { rich ->
+            rich.runs.any { it.linkUrl == "https://youtu.be/dQw4w9WgXcQ" }
+        })
+        assertTrue(post.content.filterIsInstance<Paragraph.RichText>().any { rich ->
             rich.runs.any { it.text == "link" && it.linkUrl == "https://example.com/page" }
         })
         assertFalse(post.content.filterIsInstance<Paragraph.RichText>().any { rich ->

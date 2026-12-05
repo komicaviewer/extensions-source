@@ -132,12 +132,17 @@ internal class EynyParser {
                         into += Paragraph.ReplyTo(reply)
                         value.selectFirst("img")?.let { image(it, base)?.let(into::add) }
                     }
-                    href != null && youtube(href) -> into += Paragraph.VideoInfo(href, Paragraph.VideoInfo.Site.YOUTUBE)
+                    href != null && youtube(href) -> {
+                        into += Paragraph.Link(href)
+                        into += Paragraph.VideoInfo(href, Paragraph.VideoInfo.Site.YOUTUBE)
+                    }
                     href != null -> into += Paragraph.Link(href)
                     else -> value.childNodes().forEach { child -> node(child, base, into) }
                 }
             }
-            "iframe", "video" -> EynyUrlPolicy.safeContent(value.absUrl("src"))?.let { into += Paragraph.VideoInfo(it) }
+            "iframe", "video" -> EynyUrlPolicy.safeContent(value.absUrl("src"))?.let {
+                into += Paragraph.VideoInfo(it, if (youtube(it)) Paragraph.VideoInfo.Site.YOUTUBE else Paragraph.VideoInfo.Site.OTHER)
+            }
             else -> value.childNodes().forEach { child -> node(child, base, into) }
         }
         else -> Unit
@@ -159,7 +164,11 @@ internal class EynyParser {
             }.getOrNull()
         }
     }
-    private fun youtube(url: String) = url.contains("youtube.com") || url.contains("youtu.be")
+    private fun youtube(url: String): Boolean {
+        val host = url.substringAfter("://", "").substringBefore('/').substringBefore(':').lowercase()
+        return host == "youtu.be" || host == "youtube.com" || host.endsWith(".youtube.com") ||
+            host == "youtube-nocookie.com" || host.endsWith(".youtube-nocookie.com")
+    }
 
     private companion object {
         val CATEGORY_NAMES = mapOf(

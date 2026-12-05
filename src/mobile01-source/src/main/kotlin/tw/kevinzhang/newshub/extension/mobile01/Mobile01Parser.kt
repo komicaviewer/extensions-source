@@ -136,7 +136,10 @@ internal class Mobile01Parser {
         val image = anchor.selectFirst("img")
         when {
             image != null -> image(image, baseUrl, rawOverride = href)?.let(into::add)
-            href != null && isYoutube(href) -> into += Paragraph.VideoInfo(href, Paragraph.VideoInfo.Site.YOUTUBE)
+            href != null && isYoutube(href) -> {
+                into += Paragraph.Link(href)
+                into += Paragraph.VideoInfo(href, Paragraph.VideoInfo.Site.YOUTUBE)
+            }
             href != null -> into += Paragraph.Link(href)
             else -> anchor.childNodes().forEach { appendNode(it, baseUrl, into) }
         }
@@ -248,7 +251,8 @@ internal class Mobile01Parser {
 
     private fun isYoutube(url: String): Boolean {
         val host = url.substringAfter("://", "").substringBefore('/').substringBefore(':').lowercase()
-        return host == "youtu.be" || host == "youtube.com" || host.endsWith(".youtube.com")
+        return host == "youtu.be" || host == "youtube.com" || host.endsWith(".youtube.com") ||
+            host == "youtube-nocookie.com" || host.endsWith(".youtube-nocookie.com")
     }
 
     private fun String.normalized(): String = trim().replace(WHITESPACE, " ")
