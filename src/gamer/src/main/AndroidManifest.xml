@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <application android:label="${extName}" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round">
+    <application
+        android:icon="@drawable/ic_launcher"
+        android:label="${extName}"
+        android:roundIcon="@drawable/ic_launcher">
         <service
             android:name=".GamerExtensionService"
             android:exported="true"

@@ -1,0 +1,18 @@
+// APK launcher icon 取自 release-catalog.json 的 icon.source，與市集清單顯示同一張圖。
+// 須在 com.android.application 套用後由 bundle.gradle／common.gradle 引入。
+def releaseCatalog = new groovy.json.JsonSlurper().parse(rootProject.file('release-catalog.json'))
+def releaseEntry = releaseCatalog.releases.find { it.module == project.name }
+assert releaseEntry != null : "${project.name} is not registered in release-catalog.json"
+
+def launcherIconSource = rootProject.file(releaseEntry.icon.source)
+def launcherIconRes = layout.buildDirectory.dir('generated/launcherIcon/res')
+
+def syncLauncherIcon = tasks.register('syncLauncherIcon', Sync) {
+    from(launcherIconSource) {
+        rename { 'ic_launcher.png' }
+    }
+    into launcherIconRes.map { it.dir('drawable-nodpi') }
+}
+
+android.sourceSets.main.res.srcDir(launcherIconRes)
+tasks.named('preBuild') { dependsOn syncLauncherIcon }
