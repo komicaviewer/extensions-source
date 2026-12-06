@@ -23,7 +23,7 @@ class Komica2TwocatSourceTest {
     fun `source version is incremented and board catalog has no categories`() = runBlocking {
         val source = Komica2TwocatSource()
 
-        assertEquals(10, source.version)
+        assertEquals(11, source.version)
         assertEquals(emptyList<Any>(), source.getBoardCategories())
         assertEquals(Komica2TwocatBoards.all, source.getBoardPage(BoardPageRequest(pageSize = 50)).boards)
         assertEquals(listOf(board), source.getBoardPage(BoardPageRequest(BoardQuery(text = "東方"))).boards)
@@ -122,8 +122,8 @@ class Komica2TwocatSourceTest {
             listOf(
                 Paragraph.VideoInfo("https://img.2cat.uk/cache/1792014381821.c279cbf53bcfbb87d32f85d60eae649c.mp4"),
                 Paragraph.ImageInfo(
-                    "https://img.2cat.uk/gifura/thumb/1792014381822s.jpg",
-                    "https://img.2cat.uk/gifura/thumb/1792014381822s.jpg",
+                    thumb = null,
+                    raw = "https://img.2cat.uk/gifura/thumb/1792014381822s.jpg",
                 ),
             ),
             post.content.filter { it is Paragraph.ImageInfo || it is Paragraph.VideoInfo },

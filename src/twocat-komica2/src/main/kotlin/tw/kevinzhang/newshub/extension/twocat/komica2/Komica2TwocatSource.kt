@@ -34,9 +34,9 @@ class Komica2TwocatSource : SessionAwareSource {
     override val id = Komica2TwocatBoards.SOURCE_ID
     override val name = "Komica2 Twocat"
     override val language = "zh-TW"
-    override val version = 10
+    override val version = 11
     override val iconUrl = "https://2cat.uk/futaba.ico"
-    override val alwaysUseRawImage = true
+    override val alwaysUseRawImage = false
     override val needsLogin = false
 
     private lateinit var client: OkHttpClient
@@ -121,7 +121,7 @@ class Komica2TwocatSource : SessionAwareSource {
                     author = post.poster,
                     createdAt = post.createdAt,
                     thumbnail = post.content.firstNotNullOfOrNull { (it.asGatedVideoThumbnail() ?: it as? Paragraph.ImageInfo)?.thumb },
-                    content = post.content.map { it.resolveGatedVideo() },
+                    content = post.content.map { it.resolveGatedVideo().withRawImageOnly() },
                     comments = post.comments,
                     replyCount = post.replies.takeIf { it > 0 },
                 )
@@ -145,6 +145,10 @@ class Komica2TwocatSource : SessionAwareSource {
             response.close()
             WebPageRequest(request.url.toString(), referer = ENTRY_REFERER)
         }
+
+    /** Thread content shows the original; the app prefers a thumbnail when present, which looks blurry. */
+    private fun Paragraph.withRawImageOnly(): Paragraph =
+        (this as? Paragraph.ImageInfo)?.let { Paragraph.ImageInfo(thumb = null, raw = it.raw) } ?: this
 
     private fun Paragraph.asGatedVideoThumbnail(): Paragraph.ImageInfo? =
         (this as? Paragraph.VideoInfo)?.url?.let(::gatedVideoThumbnail)?.let { Paragraph.ImageInfo(it, it) }
