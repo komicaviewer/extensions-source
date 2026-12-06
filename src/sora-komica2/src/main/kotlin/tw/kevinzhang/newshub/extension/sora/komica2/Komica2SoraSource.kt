@@ -23,9 +23,9 @@ class Komica2SoraSource : SessionAwareSource {
     override val id = Komica2SoraBoards.SOURCE_ID
     override val name = "Komica2 Sora"
     override val language = "zh-TW"
-    override val version = 6
+    override val version = 5
     override val iconUrl: String = "https://komica1.org/favicon.ico"
-    override val alwaysUseRawImage = false
+    override val alwaysUseRawImage = true
     override val needsLogin = false
     private lateinit var client: OkHttpClient
 
@@ -108,7 +108,7 @@ class Komica2SoraSource : SessionAwareSource {
                     author = kPost.poster,
                     createdAt = kPost.createdAt,
                     thumbnail = kPost.content.filterIsInstance<Paragraph.ImageInfo>().firstOrNull()?.thumb,
-                    content = kPost.content.map { it.withRawImageOnly() },
+                    content = kPost.content.map { it },
                     comments = emptyList(),
                     replyCount = kPost.replies.takeIf { it > 0 },
                 )
@@ -117,8 +117,4 @@ class Komica2SoraSource : SessionAwareSource {
     }
 
     override suspend fun getWebUrl(summary: ThreadSummary): String = summary.id
-
-    /** Thread content shows the original; the app prefers a thumbnail when present, which looks blurry. */
-    private fun Paragraph.withRawImageOnly(): Paragraph =
-        (this as? Paragraph.ImageInfo)?.let { Paragraph.ImageInfo(thumb = null, raw = it.raw) } ?: this
 }
