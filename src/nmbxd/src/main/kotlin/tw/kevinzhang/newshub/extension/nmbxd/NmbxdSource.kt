@@ -237,7 +237,7 @@ class NmbxdSource : AuthenticatedSource {
         createdAt = NmbxdContentParser.parseTime(now),
         thumbnail = thumbUrl(),
         content = NmbxdContentParser.parse(content.orEmpty()) +
-            listOfNotNull(imageUrl()?.let { Paragraph.ImageInfo(thumb = null, raw = it) }),
+            listOfNotNull(imageUrl()?.let { Paragraph.ImageInfo(thumb = thumbUrl(), raw = it) }),
         comments = emptyList(),
         sourceIconUrl = iconUrl,
         replyCount = replyCount,

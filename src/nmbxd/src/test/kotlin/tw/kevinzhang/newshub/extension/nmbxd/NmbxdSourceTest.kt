@@ -144,7 +144,7 @@ class NmbxdSourceTest {
         assertEquals("https://www.nmbxd1.com/t/56578280", page.metadata?.url)
         assertTrue(page.posts.first().content.contains(
             Paragraph.ImageInfo(
-                thumb = null,
+                thumb = "https://image.nmb.best/thumb/2023-04-02/642952870c45c.jpg",
                 raw = "https://image.nmb.best/image/2023-04-02/642952870c45c.jpg",
             ),
         ))
