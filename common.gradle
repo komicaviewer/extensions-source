@@ -50,6 +50,8 @@ android {
     sourceSets.test.java.srcDir rootProject.file('shared/broker-http/src/test/kotlin')
 }
 
+apply from: "$rootDir/launcher-icon.gradle"
+
 dependencies {
     implementation project(':shared:broker-http')
     // A local NewsHub checkout lets extensions validate a pending extension-api change

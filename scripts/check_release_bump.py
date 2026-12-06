@@ -17,7 +17,7 @@ from release_catalog import DEFAULT_CATALOG_PATH, load_catalog
 VERSION_CODE = re.compile(r'set\("(?:ext|bundle)VersionCode",\s*([0-9]+)\)')
 # Changes here reach every package, so every package must be bumped.
 SHARED_PREFIXES = ("shared/", "src/main/")
-SHARED_FILES = ("common.gradle", "bundle.gradle", "jvm-library.gradle")
+SHARED_FILES = ("common.gradle", "bundle.gradle", "jvm-library.gradle", "launcher-icon.gradle")
 IGNORED_PARTS = ("/src/test/", "/src/androidTest/", "/build/")
 
 

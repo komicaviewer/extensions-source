@@ -50,6 +50,8 @@ android {
     }
 }
 
+apply from: "$rootDir/launcher-icon.gradle"
+
 dependencies {
     def newshubDir = providers.gradleProperty('newshubDir').orNull
     if (newshubDir != null) {
