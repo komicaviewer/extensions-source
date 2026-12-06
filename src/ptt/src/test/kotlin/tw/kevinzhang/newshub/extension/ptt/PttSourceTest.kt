@@ -69,7 +69,7 @@ class PttSourceTest {
 
         val page = source.getThreadPage(summary, pageToken = null)
 
-        assertEquals(8, source.version)
+        assertEquals(9, source.version)
         assertEquals(1, page.posts.size)
         assertEquals(null, page.nextPageToken)
         assertEquals(
