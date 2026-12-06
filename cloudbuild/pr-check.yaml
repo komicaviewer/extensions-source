@@ -1,0 +1,35 @@
+# Pull-request gate for main: a package whose code changed must also raise its versionCode,
+# otherwise the merge to main releases nothing. Read-only, needs no secret, and builds nothing.
+timeout: 300s
+queueTtl: 300s
+
+options:
+  logging: CLOUD_LOGGING_ONLY
+  dynamicSubstitutions: true
+
+serviceAccount: projects/$PROJECT_ID/serviceAccounts/${_PR_CHECK_SERVICE_ACCOUNT}
+
+substitutions:
+  _REPOSITORY_URL: https://github.com/komicaviewer/extensions-source.git
+  _OPS_BUILDER_IMAGE: asia-east1-docker.pkg.dev/analog-marking-505217-n3/newshub-extension-ops-runtime/ops@sha256:58ad2d1eebed1c627e53f379a951f8dfc42175b2bdaf308eeb6089cec5f8e44a
+  _PR_CHECK_SERVICE_ACCOUNT: extops-publish@$PROJECT_ID.iam.gserviceaccount.com
+
+steps:
+  - id: check-release-bump
+    name: ${_OPS_BUILDER_IMAGE}
+    entrypoint: bash
+    env:
+      - REPOSITORY_URL=${_REPOSITORY_URL}
+      - HEAD_SHA=${COMMIT_SHA}
+      - BASE_BRANCH=${_BASE_BRANCH}
+    args:
+      - -ceu
+      - |
+        [[ "$${HEAD_SHA}" =~ ^[0-9a-f]{40}$ ]]
+        [[ "$${BASE_BRANCH}" =~ ^[A-Za-z0-9._/-]+$ ]]
+        git init -q /workspace/check
+        git -C /workspace/check remote add origin "$${REPOSITORY_URL}"
+        git -C /workspace/check fetch -q --no-tags --depth=1 origin "$${HEAD_SHA}" "refs/heads/$${BASE_BRANCH}:refs/remotes/origin/$${BASE_BRANCH}"
+        git -C /workspace/check checkout -q --detach "$${HEAD_SHA}"
+        cd /workspace/check
+        python3 scripts/check_release_bump.py --base "origin/$${BASE_BRANCH}" --head "$${HEAD_SHA}"
