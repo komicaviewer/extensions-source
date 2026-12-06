@@ -47,7 +47,7 @@ class NmbxdSource : AuthenticatedSource {
     override val id = SOURCE_ID
     override val name = "X岛"
     override val language = "zh-CN"
-    override val version = 1
+    override val version = 2
     override val iconUrl = "https://www.nmbxd1.com/favicon.ico"
     override val alwaysUseRawImage = false
     override val needsLogin = false
