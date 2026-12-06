@@ -19,7 +19,7 @@ substitutions:
   _SOURCE_SHA: $COMMIT_SHA
   # 'true' re-signs the metadata over the published APKs without building anything.
   _RENEW_ONLY: 'false'
-  _NEWSHUB_API_SHA: 0d1ba0bf645f8f55cab4cea3fce5173753ad75e2
+  _NEWSHUB_API_SHA: 62ed8776ad3df10d7ad6dec84287c0e390e0bb2f
   _DISTRIBUTION_REPOSITORY: komicaviewer/extensions
   _DISTRIBUTION_URL: https://github.com/komicaviewer/extensions.git
   _ANDROID_BUILDER_IMAGE: REQUIRED_DIGEST_PINNED_ANDROID_IMAGE

@@ -2,6 +2,7 @@ package tw.kevinzhang.newshub.extension.akraft
 
 import okhttp3.OkHttpClient
 import ru.gildor.coroutines.okhttp.await
+import tw.kevinzhang.extension_api.ImageQuality
 import tw.kevinzhang.extension_api.SessionAwareSource
 import tw.kevinzhang.extension_api.SourceRuntime
 import tw.kevinzhang.extension_api.model.Board
@@ -20,7 +21,8 @@ class AkraftSource : SessionAwareSource {
     override val language = "zh-TW"
     override val version = 4
     override val iconUrl = "https://www.akraft.net/favicon.ico"
-    override val alwaysUseRawImage = true
+    override val defaultTimelineImage = ImageQuality.ORIGINAL
+    override val defaultDetailImage = ImageQuality.ORIGINAL
     override val needsLogin = false
 
     private lateinit var client: OkHttpClient

@@ -10,6 +10,7 @@ import tw.kevinzhang.extension_api.AuthSpec
 import tw.kevinzhang.extension_api.AuthenticatedSource
 import tw.kevinzhang.extension_api.AuthenticationRequiredException
 import tw.kevinzhang.extension_api.AuthenticationSession
+import tw.kevinzhang.extension_api.ImageQuality
 import tw.kevinzhang.extension_api.SourceRuntime
 import tw.kevinzhang.extension_api.NamedCookieCapability
 import tw.kevinzhang.extension_api.model.Board
@@ -30,7 +31,8 @@ class PttSource : AuthenticatedSource {
     override val language: String = "zh-TW"
     override val version: Int = 9
     override val iconUrl: String = "https://www.ptt.cc/favicon.ico"
-    override val alwaysUseRawImage: Boolean = true
+    override val defaultTimelineImage = ImageQuality.ORIGINAL
+    override val defaultDetailImage = ImageQuality.ORIGINAL
     // Public boards work without a cookie. The AuthSpec is solely for PTT's over-18 gate.
     override val needsLogin: Boolean = false
     override val authSpec: AuthSpec = AuthSpec.WebCookie(

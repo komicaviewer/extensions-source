@@ -11,6 +11,7 @@ import tw.kevinzhang.extension_api.AuthSpec
 import tw.kevinzhang.extension_api.AuthenticatedSource
 import tw.kevinzhang.extension_api.AuthenticationRequiredException
 import tw.kevinzhang.extension_api.AuthenticationSession
+import tw.kevinzhang.extension_api.ImageQuality
 import tw.kevinzhang.extension_api.SourceRuntime
 import tw.kevinzhang.extension_api.model.Board
 import tw.kevinzhang.extension_api.model.BoardCatalogCoverage
@@ -49,7 +50,8 @@ class NmbxdSource : AuthenticatedSource {
     override val language = "zh-CN"
     override val version = 2
     override val iconUrl = "https://www.nmbxd1.com/favicon.ico"
-    override val alwaysUseRawImage = false
+    override val defaultTimelineImage = ImageQuality.THUMBNAIL
+    override val defaultDetailImage = ImageQuality.ORIGINAL
     override val needsLogin = false
 
     /** Anonymous reading works for most forums; a 饼干 unlocks permission-level-2 forums. */

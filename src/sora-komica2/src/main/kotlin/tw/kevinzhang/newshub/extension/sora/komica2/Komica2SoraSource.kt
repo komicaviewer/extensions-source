@@ -5,6 +5,7 @@ import kotlinx.coroutines.withContext
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
 import ru.gildor.coroutines.okhttp.await
+import tw.kevinzhang.extension_api.ImageQuality
 import tw.kevinzhang.extension_api.SessionAwareSource
 import tw.kevinzhang.extension_api.SourceRuntime
 import tw.kevinzhang.extension_api.model.Post
@@ -25,7 +26,8 @@ class Komica2SoraSource : SessionAwareSource {
     override val language = "zh-TW"
     override val version = 5
     override val iconUrl: String = "https://komica1.org/favicon.ico"
-    override val alwaysUseRawImage = true
+    override val defaultTimelineImage = ImageQuality.THUMBNAIL
+    override val defaultDetailImage = ImageQuality.ORIGINAL
     override val needsLogin = false
     private lateinit var client: OkHttpClient
 

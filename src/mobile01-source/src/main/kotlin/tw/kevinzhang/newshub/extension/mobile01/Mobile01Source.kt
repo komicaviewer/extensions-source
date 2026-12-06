@@ -3,6 +3,7 @@ package tw.kevinzhang.newshub.extension.mobile01
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import ru.gildor.coroutines.okhttp.await
+import tw.kevinzhang.extension_api.ImageQuality
 import tw.kevinzhang.extension_api.SessionAwareSource
 import tw.kevinzhang.extension_api.SourceRuntime
 import tw.kevinzhang.extension_api.model.Board
@@ -28,7 +29,8 @@ class Mobile01Source : SessionAwareSource {
     override val language: String = "zh-TW"
     override val version: Int = 6
     override val iconUrl: String = "https://attach2.mobile01.com/images/touch/apple-touch-icon-180x180.png"
-    override val alwaysUseRawImage: Boolean = false
+    override val defaultTimelineImage = ImageQuality.THUMBNAIL
+    override val defaultDetailImage = ImageQuality.THUMBNAIL
     override val needsLogin: Boolean = false
 
     private lateinit var client: OkHttpClient

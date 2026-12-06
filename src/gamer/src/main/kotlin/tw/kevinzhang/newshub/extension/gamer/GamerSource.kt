@@ -10,6 +10,7 @@ import tw.kevinzhang.extension_api.AuthSpec
 import tw.kevinzhang.extension_api.AuthenticatedSource
 import tw.kevinzhang.extension_api.AuthenticationRequiredException
 import tw.kevinzhang.extension_api.AuthenticationSession
+import tw.kevinzhang.extension_api.ImageQuality
 import tw.kevinzhang.extension_api.SourceRuntime
 import tw.kevinzhang.extension_api.model.Board
 import tw.kevinzhang.extension_api.model.BoardCategory
@@ -51,7 +52,8 @@ class GamerSource : AuthenticatedSource {
     override val language = "zh-TW"
     override val version = 12
     override val iconUrl: String = "https://i2.bahamut.com.tw/apple-touch-icon-72x72.png"
-    override val alwaysUseRawImage: Boolean = false
+    override val defaultTimelineImage = ImageQuality.THUMBNAIL
+    override val defaultDetailImage = ImageQuality.THUMBNAIL
     override val needsLogin = false
     override val authSpec = AuthSpec.WebCookie(
         loginUrl = "https://user.gamer.com.tw/login.php",

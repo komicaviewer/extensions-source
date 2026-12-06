@@ -1,5 +1,6 @@
 package tw.kevinzhang.newshub.extension.hackernews
 
+import tw.kevinzhang.extension_api.ImageQuality
 import tw.kevinzhang.extension_api.SessionAwareSource
 import tw.kevinzhang.extension_api.SourceRuntime
 import tw.kevinzhang.extension_api.model.Board
@@ -30,7 +31,8 @@ class HackerNewsSource : SessionAwareSource {
     override val language = "en"
     override val version = 2
     override val iconUrl = "https://avatars.githubusercontent.com/u/4703068?s=128&v=4"
-    override val alwaysUseRawImage = false
+    override val defaultTimelineImage = ImageQuality.THUMBNAIL
+    override val defaultDetailImage = ImageQuality.THUMBNAIL
     override val needsLogin = false
 
     override fun onAttach(runtime: SourceRuntime) {

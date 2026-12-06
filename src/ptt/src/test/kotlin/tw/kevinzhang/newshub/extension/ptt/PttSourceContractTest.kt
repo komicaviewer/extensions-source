@@ -4,11 +4,12 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Test
 import tw.kevinzhang.extension_api.AuthSpec
+import tw.kevinzhang.extension_api.ImageQuality
 import tw.kevinzhang.newshub.extension.runtime.assertSourceDescriptorContract
 
 class PttSourceContractTest {
-    @Test fun `protocol v3 descriptor fields stay stable`() = assertSourceDescriptorContract(
-        PttSource(), PttBoardCatalog.SOURCE_ID, "PTT 批踢踢實業坊", "zh-TW", 9, true,
+    @Test fun `protocol v4 descriptor fields stay stable`() = assertSourceDescriptorContract(
+        PttSource(), PttBoardCatalog.SOURCE_ID, "PTT 批踢踢實業坊", "zh-TW", 9, ImageQuality.ORIGINAL, ImageQuality.ORIGINAL,
     )
 
     @Test fun `runtime auth descriptor comes from Source contract`() {

@@ -2,6 +2,7 @@ package tw.kevinzhang.newshub.extension.zawarudo.komica2
 
 import okhttp3.OkHttpClient
 import ru.gildor.coroutines.okhttp.await
+import tw.kevinzhang.extension_api.ImageQuality
 import tw.kevinzhang.extension_api.SessionAwareSource
 import tw.kevinzhang.extension_api.SourceRuntime
 import tw.kevinzhang.extension_api.model.Board
@@ -22,7 +23,8 @@ class Komica2ZawarudoSource : SessionAwareSource {
     override val language = "zh-TW"
     override val version = 4
     override val iconUrl: String = "https://majeur.zawarudo.org/favicon.ico"
-    override val alwaysUseRawImage = true
+    override val defaultTimelineImage = ImageQuality.ORIGINAL
+    override val defaultDetailImage = ImageQuality.ORIGINAL
     override val needsLogin = false
 
     private val crawler = ZawarudoCrawler()

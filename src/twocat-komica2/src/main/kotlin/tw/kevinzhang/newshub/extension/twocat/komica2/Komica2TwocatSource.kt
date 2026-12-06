@@ -5,6 +5,7 @@ import kotlinx.coroutines.withContext
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
 import ru.gildor.coroutines.okhttp.await
+import tw.kevinzhang.extension_api.ImageQuality
 import tw.kevinzhang.extension_api.SessionAwareSource
 import tw.kevinzhang.extension_api.SourceRuntime
 import tw.kevinzhang.extension_api.model.Post
@@ -36,7 +37,8 @@ class Komica2TwocatSource : SessionAwareSource {
     override val language = "zh-TW"
     override val version = 10
     override val iconUrl = "https://2cat.uk/futaba.ico"
-    override val alwaysUseRawImage = true
+    override val defaultTimelineImage = ImageQuality.THUMBNAIL
+    override val defaultDetailImage = ImageQuality.ORIGINAL
     override val needsLogin = false
 
     private lateinit var client: OkHttpClient

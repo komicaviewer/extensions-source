@@ -62,7 +62,7 @@ dependencies {
         }
         implementation files(extensionApiAar)
     } else {
-        implementation 'com.github.komicaviewer.NewsHub:extension-api:0d1ba0bf645f8f55cab4cea3fce5173753ad75e2'
+        implementation 'com.github.komicaviewer.NewsHub:extension-api:62ed8776ad3df10d7ad6dec84287c0e390e0bb2f'
     }
     implementation 'com.google.code.gson:gson:2.10.1'
     implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3'

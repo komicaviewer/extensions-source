@@ -1,6 +1,7 @@
 package tw.kevinzhang.newshub.extension.eyny
 
 import kotlinx.coroutines.CancellationException
+import tw.kevinzhang.extension_api.ImageQuality
 import tw.kevinzhang.newshub.extension.runtime.BoardCatalogSnapshotCache
 import tw.kevinzhang.newshub.extension.runtime.CatalogSnapshot
 import tw.kevinzhang.newshub.extension.runtime.BoardCatalogPaging
@@ -31,7 +32,8 @@ class EynySource : AuthenticatedSource, WebLoginUserAgentProvider {
     override val language = "zh-TW"
     override val version = 6
     override val iconUrl = "https://eyny.com/favicon.ico"
-    override val alwaysUseRawImage = false
+    override val defaultTimelineImage = ImageQuality.THUMBNAIL
+    override val defaultDetailImage = ImageQuality.THUMBNAIL
     override val needsLogin = false
     override val webLoginUserAgent = EYNY_USER_AGENT
     override val authSpec: AuthSpec
