@@ -7,8 +7,32 @@
     "website": "https://github.com/komicaviewer/extensions"
   },
   "authorizedRemovals": {
-    "packages": [],
-    "sources": []
+    "packages": [
+      "tw.kevinzhang.newshub.extension.eyny",
+      "tw.kevinzhang.newshub.extension.gamer",
+      "tw.kevinzhang.newshub.extension.hackernews",
+      "tw.kevinzhang.newshub.extension.komica",
+      "tw.kevinzhang.newshub.extension.komica2",
+      "tw.kevinzhang.newshub.extension.mobile01",
+      "tw.kevinzhang.newshub.extension.nmbxd",
+      "tw.kevinzhang.newshub.extension.ptt"
+    ],
+    "sources": [
+      "tw.kevinzhang.akraft",
+      "tw.kevinzhang.eyny",
+      "tw.kevinzhang.komica.sora",
+      "tw.kevinzhang.komica.twocat",
+      "tw.kevinzhang.komica2.sora",
+      "tw.kevinzhang.komica2.twocat",
+      "tw.kevinzhang.komica2.zawarudo",
+      "tw.kevinzhang.mobile01",
+      "tw.kevinzhang.nagatoyuki",
+      "tw.kevinzhang.newshub.extension.gamer",
+      "tw.kevinzhang.newshub.extension.hackernews",
+      "tw.kevinzhang.newshub.extension.nmbxd",
+      "tw.kevinzhang.newshub.extension.ptt",
+      "tw.kevinzhang.wtako"
+    ]
   },
   "releases": [
     {
