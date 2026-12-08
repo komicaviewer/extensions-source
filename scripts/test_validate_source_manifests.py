@@ -50,7 +50,7 @@ class SourceManifestValidationTest(unittest.TestCase):
     def test_dev_env_requires_debug_bind_permission(self):
         self._tamper(
             'android:permission="${newshubBindPermission}"',
-            'android:permission="tw.kevinzhang.newshub.permission.BIND_EXTENSION"',
+            'android:permission="com.twkevinzhang.newshub.permission.BIND_EXTENSION"',
             "signature permission",
             env="dev",
         )
@@ -58,7 +58,7 @@ class SourceManifestValidationTest(unittest.TestCase):
     def test_prod_env_rejects_debug_bind_permission(self):
         self._tamper(
             'android:permission="${newshubBindPermission}"',
-            'android:permission="tw.kevinzhang.newshub.debug.permission.BIND_EXTENSION"',
+            'android:permission="com.twkevinzhang.newshub.debug.permission.BIND_EXTENSION"',
             "signature permission",
             env="prod",
         )
@@ -87,9 +87,9 @@ class SourceManifestValidationTest(unittest.TestCase):
 
     def test_rejects_protocol_v3_service(self):
         self._tamper(
-            'android:name="newshub.extension.protocol" android:value="4"',
+            'android:name="newshub.extension.protocol" android:value="5"',
             'android:name="newshub.extension.protocol" android:value="3"',
-            "protocol must equal 4",
+            "protocol must equal 5",
         )
 
     def test_rejects_legacy_login_service_metadata(self):

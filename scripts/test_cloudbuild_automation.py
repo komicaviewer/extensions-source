@@ -28,7 +28,7 @@ class CloudBuildAutomationTest(unittest.TestCase):
     def test_export_context_normalizes_raw_health_payload(self):
         payload = {
             "schemaVersion": 1,
-            "sourceId": "tw.kevinzhang.newshub.extension.gamer",
+            "sourceId": "com.twkevinzhang.newshub.extension.gamer",
             "operation": "getBoardPage",
             "failureClass": "parser-contract",
             "targetHost": "forum.gamer.com.tw",

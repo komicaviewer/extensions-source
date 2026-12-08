@@ -7,8 +7,8 @@ assert extVersionCode != null : "extVersionCode is not set in build.gradle.kts"
 // 與 bundle.gradle 一致：dev Host 使用 package 後綴與獨立的綁定權限。
 def newshubEnv = (findProperty('newshubEnv') ?: 'prod').toString()
 def newshubEnvironments = [
-    prod: [suffix: '', bindPermission: 'tw.kevinzhang.newshub.permission.BIND_EXTENSION'],
-    dev : [suffix: '.debug', bindPermission: 'tw.kevinzhang.newshub.debug.permission.BIND_EXTENSION'],
+    prod: [suffix: '', bindPermission: 'com.twkevinzhang.newshub.permission.BIND_EXTENSION'],
+    dev : [suffix: '.debug', bindPermission: 'com.twkevinzhang.newshub.debug.permission.BIND_EXTENSION'],
 ]
 if (!newshubEnvironments.containsKey(newshubEnv)) {
     throw new GradleException("Unknown newshubEnv '${newshubEnv}'; expected one of ${newshubEnvironments.keySet()}")
@@ -17,10 +17,10 @@ def newshubEnvConfig = newshubEnvironments[newshubEnv]
 
 android {
     compileSdk 34
-    namespace "tw.kevinzhang.newshub.extension.${project.name.replace('-', '_')}"
+    namespace "com.twkevinzhang.newshub.extension.${project.name.replace('-', '_')}"
 
     defaultConfig {
-        applicationId "tw.kevinzhang.newshub.extension.${project.name.replace('-', '_')}"
+        applicationId "com.twkevinzhang.newshub.extension.${project.name.replace('-', '_')}"
         minSdk 29
         targetSdk 34
         versionCode extVersionCode
@@ -79,8 +79,8 @@ dependencies {
         testImplementation files(extensionApiAar)
     } else {
         // extension-api from the canonical NewsHub repository via JitPack
-        implementation 'com.github.komicaviewer.NewsHub:extension-api:62ed8776ad3df10d7ad6dec84287c0e390e0bb2f'
-        testImplementation 'com.github.komicaviewer.NewsHub:extension-api:62ed8776ad3df10d7ad6dec84287c0e390e0bb2f'
+        implementation 'com.github.komicaviewer.NewsHub:extension-api:bd912a47c4f15aeb29a71609456f7b6c55ba5f2c'
+        testImplementation 'com.github.komicaviewer.NewsHub:extension-api:bd912a47c4f15aeb29a71609456f7b6c55ba5f2c'
     }
     implementation 'com.squareup.okhttp3:okhttp:4.12.0'
     implementation 'com.squareup.okhttp3:logging-interceptor:4.12.0'

@@ -1,6 +1,6 @@
 ext {
     set("extName", "NewsHub: PTT")
-    set("extVersionCode", 19)
-    set("extVersionName", "0.4.15")
+    set("extVersionCode", 20)
+    set("extVersionName", "0.4.16")
 }
 apply(from = "$rootDir/common.gradle")
