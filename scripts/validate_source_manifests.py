@@ -10,15 +10,15 @@ from release_catalog import DEFAULT_CATALOG_PATH, load_catalog, metadata_for_rel
 
 
 ANDROID = "{http://schemas.android.com/apk/res/android}"
-ACTION = "tw.kevinzhang.newshub.extension.SERVICE"
+ACTION = "com.twkevinzhang.newshub.extension.SERVICE"
 BIND_PERMISSION_PLACEHOLDER = "${newshubBindPermission}"
 ENVIRONMENTS = {
     "prod": {
-        "bind_permission": "tw.kevinzhang.newshub.permission.BIND_EXTENSION",
+        "bind_permission": "com.twkevinzhang.newshub.permission.BIND_EXTENSION",
         "package_suffix": "",
     },
     "dev": {
-        "bind_permission": "tw.kevinzhang.newshub.debug.permission.BIND_EXTENSION",
+        "bind_permission": "com.twkevinzhang.newshub.debug.permission.BIND_EXTENSION",
         "package_suffix": ".debug",
     },
 }
@@ -108,8 +108,8 @@ def validate_manifest(
             raise ValueError(
                 f"legacy login service metadata is forbidden: {sorted(legacy_service_metadata)}",
             )
-        if values.get(PROTOCOL_KEY) != "4":
-            raise ValueError(f"Source service protocol must equal 4: {name}")
+        if values.get(PROTOCOL_KEY) != "5":
+            raise ValueError(f"Source service protocol must equal 5: {name}")
         descriptor = {field: values.get(key) for field, key in SOURCE_KEYS.items()}
         if any(not value for value in descriptor.values()):
             raise ValueError(f"Source service metadata is incomplete: {name}")

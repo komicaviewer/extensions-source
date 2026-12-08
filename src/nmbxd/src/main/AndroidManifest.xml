@@ -10,9 +10,9 @@
             android:isolatedProcess="true"
             android:permission="${newshubBindPermission}"
             android:process=":source_nmbxd">
-            <intent-filter><action android:name="tw.kevinzhang.newshub.extension.SERVICE" /></intent-filter>
-            <meta-data android:name="newshub.extension.protocol" android:value="4" />
-            <meta-data android:name="newshub.extension.source_id" android:value="tw.kevinzhang.newshub.extension.nmbxd" />
+            <intent-filter><action android:name="com.twkevinzhang.newshub.extension.SERVICE" /></intent-filter>
+            <meta-data android:name="newshub.extension.protocol" android:value="5" />
+            <meta-data android:name="newshub.extension.source_id" android:value="com.twkevinzhang.newshub.extension.nmbxd" />
             <meta-data android:name="newshub.extension.source_name" android:value="X岛" />
             <meta-data android:name="newshub.extension.source_lang" android:value="zh-CN" />
             <meta-data android:name="newshub.extension.source_base_url" android:value="https://www.nmbxd1.com" />

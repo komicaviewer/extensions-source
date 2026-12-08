@@ -3,36 +3,36 @@
   "name": "NewsHub: Komica",
   "sources": [
     {
-      "className": "tw.kevinzhang.newshub.extension.twocat.komica.TwocatSource",
-      "id": "tw.kevinzhang.komica.twocat",
+      "className": "com.twkevinzhang.newshub.extension.twocat.komica.TwocatSource",
+      "id": "com.twkevinzhang.komica.twocat",
       "name": "Twocat",
       "lang": "zh-TW",
       "baseUrl": "https://2cat.org"
     },
     {
-      "className": "tw.kevinzhang.newshub.extension.sora.komica.SoraSource",
-      "id": "tw.kevinzhang.komica.sora",
+      "className": "com.twkevinzhang.newshub.extension.sora.komica.SoraSource",
+      "id": "com.twkevinzhang.komica.sora",
       "name": "Sora",
       "lang": "zh-TW",
       "baseUrl": "https://komica1.org"
     },
     {
-      "className": "tw.kevinzhang.newshub.extension.akraft.AkraftSource",
-      "id": "tw.kevinzhang.akraft",
+      "className": "com.twkevinzhang.newshub.extension.akraft.AkraftSource",
+      "id": "com.twkevinzhang.akraft",
       "name": "Akraft",
       "lang": "zh-TW",
       "baseUrl": "https://www.akraft.net"
     },
     {
-      "className": "tw.kevinzhang.newshub.extension.nagatoyuki.NagatoyukiSource",
-      "id": "tw.kevinzhang.nagatoyuki",
+      "className": "com.twkevinzhang.newshub.extension.nagatoyuki.NagatoyukiSource",
+      "id": "com.twkevinzhang.nagatoyuki",
       "name": "Nagatoyuki",
       "lang": "zh-TW",
       "baseUrl": "https://eclair.nagatoyuki.org"
     },
     {
-      "className": "tw.kevinzhang.newshub.extension.wtako.WtakoSource",
-      "id": "tw.kevinzhang.wtako",
+      "className": "com.twkevinzhang.newshub.extension.wtako.WtakoSource",
+      "id": "com.twkevinzhang.wtako",
       "name": "Wtako",
       "lang": "zh-TW",
       "baseUrl": "https://kemono.wtako.net"

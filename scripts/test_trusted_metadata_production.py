@@ -132,7 +132,7 @@ class ProductionTrustedMetadataTest(unittest.TestCase):
             "import json\n"
             "from pathlib import Path\n"
             "def _check_target_custom(custom, relative):\n"
-            "    if any(s['protocol'] != 4 for s in custom['sources']):\n"
+            "    if any(s['protocol'] != 5 for s in custom['sources']):\n"
             "        raise ValueError('unsupported target Source protocol')\n"
             "def verify_repository(root, metadata, targets, now=None):\n"
             "    target = json.loads((Path(root).parent.parent / 'stub-target.json').read_text())\n"
@@ -143,7 +143,7 @@ class ProductionTrustedMetadataTest(unittest.TestCase):
         return root
 
     def test_verified_baseline_migrates_only_previous_protocol(self) -> None:
-        for protocol, accepted in ((3, True), (4, True), (2, False)):
+        for protocol, accepted in ((4, True), (5, True), (3, False)):
             with self.subTest(protocol=protocol), tempfile.TemporaryDirectory() as temp:
                 distribution = self.write_stub_baseline(Path(temp), protocol)
                 if accepted:
@@ -282,7 +282,7 @@ class ProductionTrustedMetadataTest(unittest.TestCase):
             snapshot = make_key(keys, "snapshot")
             timestamp = make_key(keys, "timestamp")
             signer = "ab" * 32
-            package = "tw.kevinzhang.newshub.extension.test"
+            package = "com.twkevinzhang.newshub.extension.test"
             apk_name = "newshub-test-v1.0.apk"
             apk = distribution / "apk" / apk_name
             apk.parent.mkdir(parents=True)
