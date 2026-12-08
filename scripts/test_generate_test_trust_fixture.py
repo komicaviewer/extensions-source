@@ -26,7 +26,7 @@ class TestTrustFixtureTest(unittest.TestCase):
         self.assertEqual(set(policies), {source["id"] for source in descriptors})
         for source in descriptors:
             with self.subTest(source=source["id"]):
-                self.assertEqual(4, source["protocol"])
+                self.assertEqual(5, source["protocol"])
                 self.assertEqual(2, source["networkPolicy"]["schemaVersion"])
                 self.assertEqual(
                     source["policyHash"],

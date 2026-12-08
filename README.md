@@ -68,9 +68,9 @@ PTT 會把每篇文章保留為 `Post`，推文保留為 `Comment`。內部 page
     android:permission="${newshubBindPermission}"
     android:process=":source_example">
     <intent-filter>
-        <action android:name="tw.kevinzhang.newshub.extension.SERVICE" />
+        <action android:name="com.twkevinzhang.newshub.extension.SERVICE" />
     </intent-filter>
-    <meta-data android:name="newshub.extension.protocol" android:value="4" />
+    <meta-data android:name="newshub.extension.protocol" android:value="5" />
     <meta-data android:name="newshub.extension.source_id" android:value="example" />
     <meta-data android:name="newshub.extension.source_name" android:value="Example" />
     <meta-data android:name="newshub.extension.source_lang" android:value="en" />
@@ -104,7 +104,7 @@ NEWSHUB_API_CHECKOUT=/absolute/path/to/pinned/NewsHub
   $(python3 scripts/release_catalog.py gradle-tasks)
 ```
 
-NewsHub checkout 與 JitPack dependency 必須固定為 commit `62ed8776ad3df10d7ad6dec84287c0e390e0bb2f`。此版本包含看板目錄情境世代、依 Host package 區分的綁定權限、protocol v4 runtime descriptor（defaultTimelineImage、defaultDetailImage，移除 alwaysUseRawImage）、Host policy v2、typed access failure 、accepted artifact compatibility window 、in-app WebView 頁面請求（getWebPageRequest）與錨點式貼文留言 continuation（Post.commentContinuations、CommentContinuation.anchorCommentId／side）、留言表態（Comment.reaction）；candidate、publish 與本機非 override 建置必須使用同一個 exact SHA。
+NewsHub checkout 與 JitPack dependency 必須固定為 commit `bd912a47c4f15aeb29a71609456f7b6c55ba5f2c`。此版本包含 com.twkevinzhang package 命名、看板目錄情境世代、依 Host package 區分的綁定權限、protocol v5 runtime descriptor（defaultTimelineImage、defaultDetailImage，移除 alwaysUseRawImage）、Host policy v2、typed access failure 、accepted artifact compatibility window 、in-app WebView 頁面請求（getWebPageRequest）與錨點式貼文留言 continuation（Post.commentContinuations、CommentContinuation.anchorCommentId／side）、留言表態（Comment.reaction）；candidate、publish 與本機非 override 建置必須使用同一個 exact SHA。
 
 ## 使用 GCP Cloud Build 發布
 

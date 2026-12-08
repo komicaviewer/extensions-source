@@ -15,7 +15,7 @@ from release_catalog import gradle_tasks, load_catalog
 class ReleaseCatalogTest(unittest.TestCase):
     def test_all_extension_api_dependencies_use_exact_isolated_service_protocol_pin(self):
         root = Path(__file__).resolve().parents[1]
-        expected_sha = "62ed8776ad3df10d7ad6dec84287c0e390e0bb2f"
+        expected_sha = "bd912a47c4f15aeb29a71609456f7b6c55ba5f2c"
         dependency_files = (
             root / "shared/broker-http/build.gradle",
             root / "common.gradle",
@@ -121,7 +121,7 @@ class ReleaseCatalogTest(unittest.TestCase):
         sources = [source for release in catalog["releases"] for source in release["sources"]]
         self.assertEqual(8, len(catalog["releases"]))
         self.assertEqual(14, len(sources))
-        self.assertEqual({4}, {source["protocol"] for source in sources})
+        self.assertEqual({5}, {source["protocol"] for source in sources})
         icon_sources = [item["icon"]["source"] for item in catalog["releases"]]
         icon_names = [item["icon"]["name"] for item in catalog["releases"]]
         self.assertEqual(len(catalog["releases"]), len(set(icon_sources)))

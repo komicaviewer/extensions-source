@@ -69,9 +69,9 @@ class SourceHostContractTest(unittest.TestCase):
         catalog = self.contract["_catalogSources"]
         self.assertEqual(
             ["eyny.com", "www.eyny.com", "www51.eyny.com", "www52.eyny.com", "www53.eyny.com", "www54.eyny.com"],
-            catalog["tw.kevinzhang.eyny"]["exactHosts"],
+            catalog["com.twkevinzhang.eyny"]["exactHosts"],
         )
-        eyny = next(source for source in self.contract["sources"] if source["id"] == "tw.kevinzhang.eyny")
+        eyny = next(source for source in self.contract["sources"] if source["id"] == "com.twkevinzhang.eyny")
         self.assertEqual(
             "50b0cfb205cbd9e658e176a91e5ba92ea4abd97a088427e5d1db0f1300efdf51",
             policy_sha256(eyny),
@@ -83,24 +83,24 @@ class SourceHostContractTest(unittest.TestCase):
                 "sister.boguspix.com", "storysol.boguspix.com", "travel.voidfactory.com",
                 "www.karlsland.net",
             ],
-            catalog["tw.kevinzhang.komica.sora"]["exactHosts"],
+            catalog["com.twkevinzhang.komica.sora"]["exactHosts"],
         )
         self.assertEqual(
             ["2cat.org", "2cat.uk"],
-            catalog["tw.kevinzhang.komica2.sora"]["exactHosts"],
+            catalog["com.twkevinzhang.komica2.sora"]["exactHosts"],
         )
         self.assertEqual(
             ["hacker-news.firebaseio.com"],
-            catalog["tw.kevinzhang.newshub.extension.hackernews"]["exactHosts"],
+            catalog["com.twkevinzhang.newshub.extension.hackernews"]["exactHosts"],
         )
 
     def test_gamer_old_policy_fails_and_new_policy_covers_board_api(self) -> None:
         current = self.findings()
-        gamer_key = ("tw.kevinzhang.newshub.extension.gamer", "REQUEST_HOST_NOT_SIGNED")
+        gamer_key = ("com.twkevinzhang.newshub.extension.gamer", "REQUEST_HOST_NOT_SIGNED")
         self.assertNotIn(gamer_key, current)
 
         old = copy.deepcopy(self.contract)
-        old["_catalogSources"]["tw.kevinzhang.newshub.extension.gamer"]["exactHosts"] = [
+        old["_catalogSources"]["com.twkevinzhang.newshub.extension.gamer"]["exactHosts"] = [
             "forum.gamer.com.tw",
         ]
         self.assertEqual(("api.gamer.com.tw",), self.findings(old)[gamer_key])
@@ -111,7 +111,7 @@ class SourceHostContractTest(unittest.TestCase):
 
     def test_sora_image_cdn_is_authorized_only_for_resources(self) -> None:
         sora = next(source for source in self.contract["sources"]
-                    if source["id"] == "tw.kevinzhang.komica.sora")
+                    if source["id"] == "com.twkevinzhang.komica.sora")
         policy = network_policy(sora)
         host = "gita-pix.komica1.org"
         self.assertIn(host, policy["resource"]["exactHosts"])
@@ -124,7 +124,7 @@ class SourceHostContractTest(unittest.TestCase):
 
     def test_komica2_sora_image_hosts_are_authorized_only_for_resources(self) -> None:
         sora = next(source for source in self.contract["sources"]
-                    if source["id"] == "tw.kevinzhang.komica2.sora")
+                    if source["id"] == "com.twkevinzhang.komica2.sora")
         policy = network_policy(sora)
         host = "p.2nyan.org"
         self.assertIn(host, policy["resource"]["exactHosts"])
@@ -137,7 +137,7 @@ class SourceHostContractTest(unittest.TestCase):
 
     def test_komica2_twocat_image_host_requests_only_gated_video_viewers(self) -> None:
         twocat = next(source for source in self.contract["sources"]
-                      if source["id"] == "tw.kevinzhang.komica2.twocat")
+                      if source["id"] == "com.twkevinzhang.komica2.twocat")
         policy = network_policy(twocat)
         self.assertIn("img.2cat.uk", policy["resource"]["exactHosts"])
         image_rules = [rule for rule in policy["request"]["rules"] if "img.2cat.uk" in rule["exactHosts"]]
@@ -154,7 +154,7 @@ class SourceHostContractTest(unittest.TestCase):
 
     def test_ptt_image_hosts_are_authorized_only_for_resources(self) -> None:
         ptt = next(source for source in self.contract["sources"]
-                   if source["id"] == "tw.kevinzhang.newshub.extension.ptt")
+                   if source["id"] == "com.twkevinzhang.newshub.extension.ptt")
         policy = network_policy(ptt)
         for host in ("i.mopix.cc", "i.meee.com.tw", "i.urusai.cc", "pbs.twimg.com"):
             self.assertIn(host, policy["resource"]["exactHosts"])
@@ -169,7 +169,7 @@ class SourceHostContractTest(unittest.TestCase):
         changed = copy.deepcopy(self.contract)
         gamer = next(
             item for item in changed["sources"]
-            if item["id"] == "tw.kevinzhang.newshub.extension.gamer"
+            if item["id"] == "com.twkevinzhang.newshub.extension.gamer"
         )
         gamer["surfaces"]["external"]["exactHttpsHosts"].append("unreviewed.example")
         self.assertNotIn(

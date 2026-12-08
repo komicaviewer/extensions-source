@@ -24,7 +24,7 @@ SHA = "a" * 40
 def health_payload(**overrides):
     payload = {
         "schemaVersion": 1,
-        "sourceId": "tw.kevinzhang.newshub.extension.gamer",
+        "sourceId": "com.twkevinzhang.newshub.extension.gamer",
         "operation": "getBoardPage",
         "failureClass": "parser-contract",
         "targetHost": "forum.gamer.com.tw",
@@ -53,7 +53,7 @@ class ExtensionAutomationTest(unittest.TestCase):
         self.assertEqual(normalized["sourceModule"], "gamer")
         self.assertEqual(normalized["releaseModule"], "gamer")
         self.assertEqual(
-            normalized["sourceClassName"], "tw.kevinzhang.newshub.extension.gamer.GamerSource"
+            normalized["sourceClassName"], "com.twkevinzhang.newshub.extension.gamer.GamerSource"
         )
         self.assertEqual(normalized["testTask"], ":src:gamer:testDebugUnitTest")
 
@@ -127,7 +127,7 @@ class ExtensionAutomationTest(unittest.TestCase):
             build = root / "src/gamer/build.gradle.kts"
             source = (
                 root
-                / "src/gamer/src/main/kotlin/tw/kevinzhang/newshub/extension/gamer/GamerSource.kt"
+                / "src/gamer/src/main/kotlin/com/twkevinzhang/newshub/extension/gamer/GamerSource.kt"
             )
             build.parent.mkdir(parents=True)
             source.parent.mkdir(parents=True)
@@ -143,7 +143,7 @@ class ExtensionAutomationTest(unittest.TestCase):
                                     {
                                         "id": "gamer-id",
                                         "module": "gamer",
-                                        "className": "tw.kevinzhang.newshub.extension.gamer.GamerSource",
+                                        "className": "com.twkevinzhang.newshub.extension.gamer.GamerSource",
                                         "testTask": ":src:gamer:testDebugUnitTest",
                                         "exactHosts": ["example.com"],
                                     }
@@ -165,7 +165,7 @@ class ExtensionAutomationTest(unittest.TestCase):
                     {
                         "sourceId": "gamer-id",
                         "sourceModule": "gamer",
-                        "sourceClassName": "tw.kevinzhang.newshub.extension.gamer.GamerSource",
+                        "sourceClassName": "com.twkevinzhang.newshub.extension.gamer.GamerSource",
                         "releaseModule": "gamer",
                     }
                 )
@@ -249,7 +249,7 @@ class ExtensionAutomationTest(unittest.TestCase):
                 json.dumps(
                     {
                         "sourceModule": "gamer",
-                        "sourceClassName": "tw.kevinzhang.newshub.extension.gamer.GamerSource",
+                        "sourceClassName": "com.twkevinzhang.newshub.extension.gamer.GamerSource",
                         "releaseModule": "gamer",
                     }
                 ),
@@ -278,7 +278,7 @@ class ExtensionAutomationTest(unittest.TestCase):
             source = repo / "src/gamer/src/main/kotlin/BoardParser.kt"
             source_version = (
                 repo
-                / "src/gamer/src/main/kotlin/tw/kevinzhang/newshub/extension/gamer/GamerSource.kt"
+                / "src/gamer/src/main/kotlin/com/twkevinzhang/newshub/extension/gamer/GamerSource.kt"
             )
             test = repo / "src/gamer/src/test/kotlin/BoardParserTest.kt"
             build = repo / "src/gamer/build.gradle.kts"
@@ -305,7 +305,7 @@ class ExtensionAutomationTest(unittest.TestCase):
                 json.dumps(
                     {
                         "sourceModule": "gamer",
-                        "sourceClassName": "tw.kevinzhang.newshub.extension.gamer.GamerSource",
+                        "sourceClassName": "com.twkevinzhang.newshub.extension.gamer.GamerSource",
                         "releaseModule": "gamer",
                     }
                 ),
@@ -338,7 +338,7 @@ class ExtensionAutomationTest(unittest.TestCase):
             auth = repo / "src/gamer/src/main/kotlin/Authentication.kt"
             source_version = (
                 repo
-                / "src/gamer/src/main/kotlin/tw/kevinzhang/newshub/extension/gamer/GamerSource.kt"
+                / "src/gamer/src/main/kotlin/com/twkevinzhang/newshub/extension/gamer/GamerSource.kt"
             )
             test = repo / "src/gamer/src/test/kotlin/AuthTest.kt"
             build = repo / "src/gamer/build.gradle.kts"
@@ -365,7 +365,7 @@ class ExtensionAutomationTest(unittest.TestCase):
                 json.dumps(
                     {
                         "sourceModule": "gamer",
-                        "sourceClassName": "tw.kevinzhang.newshub.extension.gamer.GamerSource",
+                        "sourceClassName": "com.twkevinzhang.newshub.extension.gamer.GamerSource",
                         "releaseModule": "gamer",
                     }
                 ),
