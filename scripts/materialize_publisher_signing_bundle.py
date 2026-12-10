@@ -16,7 +16,7 @@ from typing import Any
 
 MAX_BUNDLE_BYTES = 65_536
 SIGNING_MODULES = frozenset(
-    {"eyny", "gamer", "hackernews", "komica", "komica2", "mobile01", "nmbxd", "ptt"}
+    {"eyny", "gamer", "hackernews", "komica", "komica2", "mobile01", "nmbxd", "ptt", "twochan", "fivech"}
 )
 SIGNING_KEYS = frozenset(
     {"keyB64", "storePassword", "alias", "keyPassword", "certificateSha256"}

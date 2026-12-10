@@ -1,4 +1,5 @@
 """Run the publish.yaml step scripts locally with external commands stubbed out."""
+import json
 import os
 import re
 import subprocess
@@ -9,7 +10,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 HEAD = "a" * 40
-MODULES = ("eyny", "gamer", "hackernews", "komica", "komica2", "mobile01", "nmbxd", "ptt")
+MODULES = tuple(
+    release["module"]
+    for release in json.loads((ROOT / "release-catalog.json").read_text(encoding="utf-8"))["releases"]
+)
 
 
 def steps() -> dict[str, str]:

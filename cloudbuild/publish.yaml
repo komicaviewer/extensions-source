@@ -246,6 +246,20 @@ steps:
     waitFor: [materialize-publisher-signing-bundle]
     args: [-ceu, 'grep -qx ptt /workspace/plan/modules || exit 0; python3 /workspace/source/scripts/sign_release_bundle.py --module ptt --input-dir /workspace/unsigned --output-dir /workspace/apks --apksigner /workspace/android-build-tools/apksigner --credentials-file /workspace/secure/publisher/signing/ptt.json']
 
+  - id: sign-twochan
+    name: ${_ANDROID_BUILDER_IMAGE}
+    entrypoint: bash
+    timeout: 300s
+    waitFor: [materialize-publisher-signing-bundle]
+    args: [-ceu, 'grep -qx twochan /workspace/plan/modules || exit 0; python3 /workspace/source/scripts/sign_release_bundle.py --module twochan --input-dir /workspace/unsigned --output-dir /workspace/apks --apksigner /workspace/android-build-tools/apksigner --credentials-file /workspace/secure/publisher/signing/twochan.json']
+
+  - id: sign-fivech
+    name: ${_ANDROID_BUILDER_IMAGE}
+    entrypoint: bash
+    timeout: 300s
+    waitFor: [materialize-publisher-signing-bundle]
+    args: [-ceu, 'grep -qx fivech /workspace/plan/modules || exit 0; python3 /workspace/source/scripts/sign_release_bundle.py --module fivech --input-dir /workspace/unsigned --output-dir /workspace/apks --apksigner /workspace/android-build-tools/apksigner --credentials-file /workspace/secure/publisher/signing/fivech.json']
+
   - id: materialize-tuf-targets-a
     name: ${_OPS_BUILDER_IMAGE}
     entrypoint: bash
@@ -342,7 +356,7 @@ steps:
     name: ${_ANDROID_BUILDER_IMAGE}
     entrypoint: bash
     timeout: 120s
-    waitFor: [sign-eyny, sign-gamer, sign-hackernews, sign-komica, sign-komica2, sign-mobile01, sign-nmbxd, sign-ptt]
+    waitFor: [sign-eyny, sign-gamer, sign-hackernews, sign-komica, sign-komica2, sign-mobile01, sign-nmbxd, sign-ptt, sign-twochan, sign-fivech]
     env:
       - GITHUB_APP_ID=${_PUBLISHER_GITHUB_APP_ID}
       - GITHUB_APP_INSTALLATION_ID=${_PUBLISHER_GITHUB_APP_INSTALLATION_ID}
