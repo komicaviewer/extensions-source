@@ -15,7 +15,7 @@
             <meta-data android:name="newshub.extension.source_id" android:value="com.twkevinzhang.newshub.extension.fivech" />
             <meta-data android:name="newshub.extension.source_name" android:value="5ch" />
             <meta-data android:name="newshub.extension.source_lang" android:value="ja" />
-            <meta-data android:name="newshub.extension.source_base_url" android:value="https://5ch.io" />
+            <meta-data android:name="newshub.extension.source_base_url" android:value="https://menu.5ch.io" />
         </service>
     </application>
 </manifest>
