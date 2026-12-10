@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 2,
+  "requiredApiVersion": 2,
+  "name": "NewsHub: 2chan",
+  "sources": [{
+    "className": "com.twkevinzhang.newshub.extension.twochan.TwochanSource",
+    "id": "com.twkevinzhang.newshub.extension.twochan",
+    "name": "2chan",
+    "lang": "ja",
+    "baseUrl": "https://www.2chan.net"
+  }]
+}

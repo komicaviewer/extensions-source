@@ -322,6 +322,46 @@
           "policyHash": "18b6a38cc658e1ec6153e4796f3621f9766cb6f21baced58f9424d9085429223"
         }
       ]
+    },
+    {
+      "module": "twochan",
+      "gradleProject": ":src:twochan",
+      "assembleTask": ":src:twochan:assembleRelease",
+      "apkOutput": "src/twochan/build/outputs/apk/release/twochan-release-unsigned.apk",
+      "artifactName": "newshub-twochan-v{versionName}.apk",
+      "package": "com.twkevinzhang.newshub.extension.twochan",
+      "metadata": "release-metadata/twochan.json",
+      "icon": {
+        "source": "release-icons/twochan.png",
+        "name": "com.twkevinzhang.newshub.extension.twochan.png"
+      },
+      "sources": [
+        {
+          "module": "twochan",
+          "testTask": ":src:twochan:testDebugUnitTest",
+          "id": "com.twkevinzhang.newshub.extension.twochan",
+          "className": "com.twkevinzhang.newshub.extension.twochan.TwochanSource",
+          "service": "com.twkevinzhang.newshub.extension.twochan.TwochanExtensionService",
+          "protocol": 5,
+          "policyVersion": 2,
+          "exactHosts": [
+            "cgi.2chan.net",
+            "dat.2chan.net",
+            "dec.2chan.net",
+            "img.2chan.net",
+            "jun.2chan.net",
+            "may.2chan.net",
+            "nov.2chan.net",
+            "www.2chan.net",
+            "zip.2chan.net"
+          ],
+          "namedCapabilities": [
+            "external_link",
+            "resource_read"
+          ],
+          "policyHash": "f2ea1a8d46ee6a1b5de82b0491171aced404587827727be5746bb19de0ad2a16"
+        }
+      ]
     }
   ]
 }

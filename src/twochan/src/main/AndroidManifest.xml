@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application
+        android:icon="@drawable/ic_launcher"
+        android:label="${extName}"
+        android:roundIcon="@drawable/ic_launcher">
+        <service
+            android:name=".TwochanExtensionService"
+            android:exported="true"
+            android:isolatedProcess="true"
+            android:permission="${newshubBindPermission}"
+            android:process=":source_twochan">
+            <intent-filter><action android:name="com.twkevinzhang.newshub.extension.SERVICE" /></intent-filter>
+            <meta-data android:name="newshub.extension.protocol" android:value="5" />
+            <meta-data android:name="newshub.extension.source_id" android:value="com.twkevinzhang.newshub.extension.twochan" />
+            <meta-data android:name="newshub.extension.source_name" android:value="2chan" />
+            <meta-data android:name="newshub.extension.source_lang" android:value="ja" />
+            <meta-data android:name="newshub.extension.source_base_url" android:value="https://www.2chan.net" />
+        </service>
+    </application>
+</manifest>

@@ -33,6 +33,7 @@ listOf(
     "ptt",
     "sora-komica",
     "sora-komica2",
+    "twochan",
     "twocat-komica",
     "twocat-komica2",
     "wtako",
