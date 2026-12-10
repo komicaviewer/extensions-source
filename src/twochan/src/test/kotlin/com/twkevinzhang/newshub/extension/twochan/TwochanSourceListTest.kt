@@ -15,7 +15,7 @@ class TwochanSourceListTest {
         val site = FakeSite(mapOf("${base}futaba.htm" to indexThread(2), "${base}1.htm" to indexThread(1)))
         val first = site.source.getThreadSummaryPage(ThreadSummaryPageRequest(BOARD))
         val second = site.source.getThreadSummaryPage(ThreadSummaryPageRequest(BOARD, pageToken = first.nextPageToken))
-        assertEquals(listOf("2", "1"), (first.summaries + second.summaries).map { it.id })
+        assertEquals(listOf("${base}res/2.htm", "${base}res/1.htm"), (first.summaries + second.summaries).map { it.id })
         assertEquals(listOf("${base}futaba.htm", "${base}1.htm"), site.requests)
         val end = site.source.getThreadSummaryPage(ThreadSummaryPageRequest(BOARD, pageToken = second.nextPageToken))
         assertEquals(emptyList<String>(), end.summaries.map { it.id })
@@ -31,7 +31,7 @@ class TwochanSourceListTest {
     fun catalogFilterReadsOnePage() = runBlocking {
         val site = FakeSite(mapOf("${base}futaba.php?mode=cat" to CATALOG))
         val page = site.source.getThreadSummaryPage(ThreadSummaryPageRequest(BOARD, mapOf("sort" to "catalog")))
-        assertEquals(listOf("100", "101"), page.summaries.map { it.id })
+        assertEquals(listOf("${base}res/100.htm", "${base}res/101.htm"), page.summaries.map { it.id })
         assertNull(page.nextPageToken)
         assertEquals(listOf("normal", "catalog"), site.source.getThreadFeedFilters(BOARD).single().options.map { it.id })
     }

@@ -8,7 +8,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class TwochanSourceThreadTest {
-    private val summary = ThreadSummary("s", BOARD.url, "1", null, null, null, 0, null, null, emptyList())
+    private val summary = ThreadSummary("s", BOARD.url, "${BOARD.url}res/1.htm", null, null, null, 0, null, null, emptyList())
     private val url = BOARD.url + "res/1.htm"
 
     @Test

@@ -8,6 +8,9 @@ import org.jsoup.nodes.Element
 private val OMITTED = Regex("""(\d+)件省略""")
 private val THREAD_NO = Regex("""res/(\d+)\.htm""")
 
+/** Boards number threads independently, so only the full URL is unique within the source. */
+internal fun threadUrl(board: Board, number: String) = "${board.url}res/$number.htm"
+
 internal object ThreadListParser {
     /** createdAt stays null: the host re-sorts by it, which would destroy the site's bump order. */
     fun parseIndex(doc: Document, board: Board, sourceId: String): List<ThreadSummary> {
@@ -21,7 +24,7 @@ internal object ThreadListParser {
             ThreadSummary(
                 sourceId = sourceId,
                 boardUrl = board.url,
-                id = thread.attr("data-res"),
+                id = threadUrl(board, thread.attr("data-res")),
                 title = thread.postTitle(),
                 author = thread.postAuthor(),
                 createdAt = null,
@@ -36,7 +39,9 @@ internal object ThreadListParser {
 
     fun parseCatalog(doc: Document, board: Board, sourceId: String): List<ThreadSummary> {
         val table = checkNotNull(doc.selectFirst("table#cattable")) { "2chan catalog table is missing" }
-        return table.select("td").mapNotNull { it.catalogEntry(board, sourceId) }
+        val entries = table.select("td").mapNotNull { it.catalogEntry(board, sourceId) }
+        check(entries.isNotEmpty()) { "2chan catalog contains no readable threads" }
+        return entries
     }
 
     private fun Element.catalogEntry(board: Board, sourceId: String): ThreadSummary? {
@@ -48,7 +53,7 @@ internal object ThreadListParser {
         return ThreadSummary(
             sourceId = sourceId,
             boardUrl = board.url,
-            id = no,
+            id = threadUrl(board, no),
             title = selectFirst("> small")?.text()?.ifBlank { null },
             author = null,
             createdAt = null,

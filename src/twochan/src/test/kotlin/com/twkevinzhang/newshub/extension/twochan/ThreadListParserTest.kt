@@ -28,7 +28,7 @@ class ThreadListParserTest {
     fun readsOpeningPostsInSiteOrderWithoutTimestamps() {
         val html = indexThread(100, image = IMAGE, extra = REPLIES) + indexThread(50, subject = "題")
         val (first, second) = ThreadListParser.parseIndex(doc(html, url), BOARD, "s")
-        assertEquals("100", first.id)
+        assertEquals("${BOARD.url}res/100.htm", first.id)
         assertNull(first.title)
         assertEquals("としあき", first.author)
         assertNull(first.createdAt)
@@ -36,7 +36,7 @@ class ThreadListParserTest {
         assertEquals("https://may.2chan.net/b/thumb/1s.jpg", first.thumbnail)
         assertEquals("https://may.2chan.net/b/src/1.jpg", first.rawImage)
         assertEquals(listOf(Paragraph.Text("本文100")), first.previewContent)
-        assertEquals("50", second.id)
+        assertEquals("${BOARD.url}res/50.htm", second.id)
         assertEquals("題", second.title)
         assertNull(second.thumbnail)
         assertEquals(0, second.commentCount)
@@ -55,13 +55,19 @@ class ThreadListParserTest {
     @Test
     fun readsCatalogCells() {
         val (first, second) = ThreadListParser.parseCatalog(doc(CATALOG, url), BOARD, "s")
-        assertEquals("100", first.id)
+        assertEquals("${BOARD.url}res/100.htm", first.id)
         assertEquals("健康促進", first.title)
         assertEquals(53, first.commentCount)
         assertEquals("https://may.2chan.net/b/thumb/1s.jpg", first.thumbnail)
         assertNull(first.author)
         assertNull(second.title)
         assertEquals(0, second.commentCount)
+    }
+
+    @Test(expected = IllegalStateException::class)
+    fun catalogWithUnreadableCellsFails() {
+        val html = """<table id="cattable"><tr><td><div><a href="res/1.htm"><img src="/b/cat/1s.jpg"></a></div></td></tr></table>"""
+        ThreadListParser.parseCatalog(doc(html, url), BOARD, "s")
     }
 
     @Test(expected = IllegalStateException::class)

@@ -103,14 +103,12 @@ class TwochanSource : SessionAwareSource {
     }
 
     override suspend fun getThread(summary: ThreadSummary): Thread {
-        val url = threadUrl(summary)
+        val url = summary.id
         val posts = QuoteResolver.resolve(ThreadParser.parse(fetch(url)))
         return Thread(id = summary.id, url = url, title = summary.title, posts = posts)
     }
 
-    override suspend fun getWebUrl(summary: ThreadSummary): String = threadUrl(summary)
-
-    private fun threadUrl(summary: ThreadSummary) = "${summary.boardUrl}res/${summary.id}.htm"
+    override suspend fun getWebUrl(summary: ThreadSummary): String = summary.id
 
     private suspend fun fetch(url: String): Document = withContext(Dispatchers.IO) {
         client.newCall(Request.Builder().url(url).build()).execute().requireSourceSuccess().use {
