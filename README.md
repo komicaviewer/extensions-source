@@ -1,6 +1,6 @@
 # NewsHub 官方 Extensions 維運原始碼
 
-本 repository 是 NewsHub 官方 extensions 的維運 monorepo，包含官方 Source 實作、八個 APK bundle、發佈 catalog、審核過的 network policies 與 production publication automation。它不是第三方 extension starter，也不應被 fork 後直接當成第三方 repository 範本；第三方開發者應使用 NewsHub 文件所指向的獨立 starter 與 repository generator。
+本 repository 是 NewsHub 官方 extensions 的維運 monorepo，包含官方 Source 實作、十個 APK bundle、發佈 catalog、審核過的 network policies 與 production publication automation。它不是第三方 extension starter，也不應被 fork 後直接當成第三方 repository 範本；第三方開發者應使用 NewsHub 文件所指向的獨立 starter 與 repository generator。
 
 ## 架構
 
@@ -150,15 +150,15 @@ Trigger、服務帳號與 secrets 直接以 `gcloud` 管理，沒有 IaC。名�
 
 建置映像的定義在 `builders/`，以 `cloudbuild/bootstrap-builders.yaml` 重建；映像以 digest 固定，更新後要改 trigger 的 `_OPS_BUILDER_IMAGE`／`_ANDROID_BUILDER_IMAGE`。
 
-簽署流程拆成八個 Cloud Build steps。每個 step 只取得該 bundle 的 `SIGNING_KEY_B64`、`KEY_STORE_PASSWORD`、`KEY_ALIAS`、`KEY_PASSWORD` 與 `SIGNING_CERT_SHA256`。Unsigned build 不取得 signing 或 GitHub credential。專用 publisher service account 可讀取這些 secrets，因此絕對不能供 PR build 使用。
+簽署流程拆成十個 Cloud Build steps。每個 step 只取得該 bundle 的 `SIGNING_KEY_B64`、`KEY_STORE_PASSWORD`、`KEY_ALIAS`、`KEY_PASSWORD` 與 `SIGNING_CERT_SHA256`。Unsigned build 不取得 signing 或 GitHub credential。專用 publisher service account 可讀取這些 secrets，因此絕對不能供 PR build 使用。
 
 Repository 沒有全域 APK certificate；signed repository metadata 會把每個 package 綁定到穩定的 `lineageRootSha256` 與目前接受的 `apkSignerPins`。
 
 `release-catalog.json` 也定義每個 isolated service class、protocol、精確 network hosts、具名 host capabilities 與 canonical `SourceNetworkPolicy` SHA-256。Signed targets metadata 會把這些值綁定到 package 與 Source ID。
 
-本機 emulator E2E 可使用 `scripts/generate_test_trust_fixture.py` 建立新的 P-256 root/targets/snapshot/timestamp keys、以 threshold 簽署 versioned metadata，並把八個 package-signed APK 複製到 `targets/apk/`。這些 private keys 與 APK signer keystores 都是暫時 test fixtures，禁止 commit。
+本機 emulator E2E 可使用 `scripts/generate_test_trust_fixture.py` 建立新的 P-256 root/targets/snapshot/timestamp keys、以 threshold 簽署 versioned metadata，並把十個 package-signed APK 複製到 `targets/apk/`。這些 private keys 與 APK signer keystores 都是暫時 test fixtures，禁止 commit。
 
-在維運者建立八個互相獨立、受保護的 package signing environments 與 offline TUF role keys 前，production 必須維持 fail-closed。Embedded `metadata/root.json` bytes 必須經審核後原封不動複製到 NewsHub client trust resource，之後才能讓對應 remote metadata 可存取；不得使用 legacy global certificate 或 unversioned metadata fallback。
+在維運者建立十個互相獨立、受保護的 package signing environments 與 offline TUF role keys 前，production 必須維持 fail-closed。Embedded `metadata/root.json` bytes 必須經審核後原封不動複製到 NewsHub client trust resource，之後才能讓對應 remote metadata 可存取；不得使用 legacy global certificate 或 unversioned metadata fallback。
 
 ## 發布准入規則
 

@@ -125,6 +125,15 @@ class CloudBuildAutomationTest(unittest.TestCase):
                 )
             self.assertTrue(output.is_file())
 
+    def test_every_cataloged_package_has_signing_material(self):
+        catalog = json.loads(
+            (Path(__file__).resolve().parents[1] / "release-catalog.json").read_text(encoding="utf-8")
+        )
+        self.assertEqual(
+            {release["module"] for release in catalog["releases"]},
+            materialize_publisher_signing_bundle.SIGNING_MODULES,
+        )
+
     def test_publisher_bundle_is_strict_and_materializes_private_files(self):
         signing = {
             module: {
@@ -309,7 +318,7 @@ class CloudBuildAutomationTest(unittest.TestCase):
         self.assertNotIn("retry", config.lower())
         self.assertIn("id: cleanup-private-material", config)
         self.assertIn("waitFor: [publish-exact-distribution-pr]", config)
-        for module in ("eyny", "gamer", "hackernews", "komica", "komica2", "mobile01", "nmbxd", "ptt"):
+        for module in materialize_publisher_signing_bundle.SIGNING_MODULES:
             self.assertIn(f"id: sign-{module}", config)
             self.assertIn(
                 f"--credentials-file /workspace/secure/publisher/signing/{module}.json",
