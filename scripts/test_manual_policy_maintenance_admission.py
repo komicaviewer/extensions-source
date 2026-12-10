@@ -158,7 +158,7 @@ class ManualPolicyMaintenanceAdmissionTest(unittest.TestCase):
             admission.load_json(root / "release-catalog.json", "release catalog"),
             root / "source-host-contracts.json",
         )
-        self.assertEqual(15, len(hashes))
+        self.assertEqual(16, len(hashes))
 
     def test_v2_catalog_wildcard_and_contract_mismatch_fail_closed(self):
         catalog, contract = self.write_v2_inputs()

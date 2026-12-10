@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 2,
+  "requiredApiVersion": 2,
+  "name": "NewsHub: 5ch",
+  "sources": [
+    {
+      "className": "com.twkevinzhang.newshub.extension.fivech.FivechSource",
+      "id": "com.twkevinzhang.newshub.extension.fivech",
+      "name": "5ch",
+      "lang": "ja",
+      "baseUrl": "https://5ch.io"
+    }
+  ]
+}
