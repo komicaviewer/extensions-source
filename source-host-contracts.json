@@ -536,6 +536,97 @@
           "evidence": ["src/ptt/src/main/kotlin/com/twkevinzhang/newshub/extension/ptt/PttSource.kt"]
         }
       }
+    },
+    {
+      "id": "com.twkevinzhang.newshub.extension.twochan",
+      "module": "twochan",
+      "namedCapabilities": [
+        "external_link",
+        "resource_read"
+      ],
+      "surfaces": {
+        "request": {
+          "exactHttpsHosts": [
+            "cgi.2chan.net",
+            "dat.2chan.net",
+            "dec.2chan.net",
+            "img.2chan.net",
+            "jun.2chan.net",
+            "may.2chan.net",
+            "nov.2chan.net",
+            "www.2chan.net",
+            "zip.2chan.net"
+          ],
+          "blockedHttpHosts": [],
+          "rules": [
+            {
+              "exactHttpsHosts": [
+                "cgi.2chan.net",
+                "dat.2chan.net",
+                "dec.2chan.net",
+                "img.2chan.net",
+                "jun.2chan.net",
+                "may.2chan.net",
+                "nov.2chan.net",
+                "www.2chan.net",
+                "zip.2chan.net"
+              ],
+              "methods": [
+                "GET"
+              ],
+              "pathPrefixes": [
+                "/"
+              ],
+              "credentialed": false
+            }
+          ],
+          "dynamicFromContent": false,
+          "evidence": [
+            "src/twochan/src/main/kotlin/com/twkevinzhang/newshub/extension/twochan/TwochanSource.kt"
+          ]
+        },
+        "resource": {
+          "exactHttpsHosts": [
+            "cgi.2chan.net",
+            "dat.2chan.net",
+            "dec.2chan.net",
+            "img.2chan.net",
+            "jun.2chan.net",
+            "may.2chan.net",
+            "nov.2chan.net",
+            "www.2chan.net",
+            "zip.2chan.net"
+          ],
+          "dynamicFromContent": true,
+          "evidence": [
+            "src/twochan/src/main/kotlin/com/twkevinzhang/newshub/extension/twochan/TwochanSource.kt"
+          ]
+        },
+        "external": {
+          "exactHttpsHosts": [
+            "cgi.2chan.net",
+            "dat.2chan.net",
+            "dec.2chan.net",
+            "img.2chan.net",
+            "jun.2chan.net",
+            "may.2chan.net",
+            "nov.2chan.net",
+            "www.2chan.net",
+            "zip.2chan.net"
+          ],
+          "dynamicFromContent": true,
+          "evidence": [
+            "src/twochan/src/main/kotlin/com/twkevinzhang/newshub/extension/twochan/TwochanSource.kt"
+          ]
+        },
+        "auth": {
+          "exactHttpsHosts": [],
+          "dynamicFromContent": false,
+          "evidence": [
+            "src/twochan/src/main/kotlin/com/twkevinzhang/newshub/extension/twochan/TwochanSource.kt"
+          ]
+        }
+      }
     }
   ]
 }
