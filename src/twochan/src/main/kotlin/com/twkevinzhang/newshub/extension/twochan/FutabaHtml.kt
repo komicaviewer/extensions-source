@@ -1,8 +1,12 @@
 package com.twkevinzhang.newshub.extension.twochan
 
+import com.twkevinzhang.extension_api.model.Paragraph
 import java.nio.charset.Charset
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
+import org.jsoup.nodes.Element
+import org.jsoup.nodes.TextNode
+import org.jsoup.select.NodeTraversor
 
 private val FUTABA_CHARSET: Charset = Charset.forName("windows-31j")
 
@@ -12,3 +16,34 @@ internal val ALLOWED_HOSTS: Set<String> =
 
 internal fun parseFutaba(bytes: ByteArray, url: String): Document =
     Jsoup.parse(String(bytes, FUTABA_CHARSET), url)
+
+private val UNTITLED = setOf("無念", "無題")
+
+/* Each selector is anchored to the post's own element so a reply never lends data to its thread. */
+internal fun Element.postTitle(): String? =
+    selectFirst("> span.csb")?.text()?.trim()?.takeUnless { it.isEmpty() || it in UNTITLED }
+
+internal fun Element.postAuthor(): String? = selectFirst("> span.cnm")?.text()?.trim()?.ifEmpty { null }
+
+internal data class Attachment(val thumb: String, val raw: String)
+
+internal fun Element.attachment(): Attachment? {
+    val link = select("> a[href*=/src/]").firstOrNull { it.selectFirst("> img") != null } ?: return null
+    return Attachment(link.selectFirst("> img")!!.absUrl("src"), link.absUrl("href"))
+}
+
+internal fun Element.textLines(): List<String> {
+    val lines = mutableListOf(StringBuilder())
+    NodeTraversor.traverse({ node, _ ->
+        when {
+            node is TextNode -> lines.last().append(node.wholeText.replace("\n", ""))
+            node is Element && node.tagName() == "br" -> lines.add(StringBuilder())
+        }
+    }, this)
+    return lines.map { it.toString().trim() }.filter { it.isNotEmpty() }
+}
+
+internal fun Element.paragraphs(): List<Paragraph> =
+    selectFirst("> blockquote")?.textLines().orEmpty().map { line ->
+        if (line.startsWith(">")) Paragraph.Quote(line) else Paragraph.Text(line)
+    }

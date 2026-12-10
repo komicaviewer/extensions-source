@@ -7,6 +7,11 @@ import com.twkevinzhang.extension_api.model.Board
 import com.twkevinzhang.extension_api.model.BoardCatalogCoverage
 import com.twkevinzhang.extension_api.model.BoardPage
 import com.twkevinzhang.extension_api.model.BoardPageRequest
+import com.twkevinzhang.extension_api.model.ThreadFeedFilter
+import com.twkevinzhang.extension_api.model.ThreadFeedFilterOption
+import com.twkevinzhang.extension_api.model.ThreadSummaryPage
+import com.twkevinzhang.extension_api.model.ThreadSummaryPageRequest
+import com.twkevinzhang.newshub.extension.runtime.SourceSiteUnavailableException
 import com.twkevinzhang.extension_api.model.Thread
 import com.twkevinzhang.extension_api.model.ThreadSummary
 import com.twkevinzhang.newshub.extension.runtime.BoardCatalogPaging
@@ -21,6 +26,14 @@ import okhttp3.Request
 import org.jsoup.nodes.Document
 
 private const val MENU_URL = "https://www.2chan.net/bbsmenu.html"
+private const val SORT_CATALOG = "catalog"
+
+private val SORT_FILTER = ThreadFeedFilter(
+    id = "sort",
+    name = "排序",
+    options = listOf(ThreadFeedFilterOption("normal", "通常"), ThreadFeedFilterOption(SORT_CATALOG, "カタログ")),
+    defaultOptionId = "normal",
+)
 
 class TwochanSource : SessionAwareSource {
     private lateinit var client: OkHttpClient
@@ -59,8 +72,35 @@ class TwochanSource : SessionAwareSource {
         return BoardCatalogPaging.page(matches, request, snapshot)
     }
 
-    override suspend fun getThreadSummaries(board: Board, page: Int): List<ThreadSummary> =
-        TODO("task 2")
+    override suspend fun getThreadFeedFilters(board: Board): List<ThreadFeedFilter> = listOf(SORT_FILTER)
+
+    override suspend fun getThreadSummaries(board: Board, page: Int): List<ThreadSummary> {
+        val url = board.url + if (page <= 1) "futaba.htm" else "${page - 1}.htm"
+        val document = try {
+            fetch(url)
+        } catch (error: SourceSiteUnavailableException) {
+            // The site answers 404 one page past the last one.
+            if (page > 1 && error.statusCode == 404) return emptyList()
+            throw error
+        }
+        return ThreadListParser.parseIndex(document, board, id)
+    }
+
+    override suspend fun getThreadSummaryPage(request: ThreadSummaryPageRequest): ThreadSummaryPage {
+        require(request.filters.keys.all { it == SORT_FILTER.id }) { "Unknown 2chan filter" }
+        val sort = request.filters[SORT_FILTER.id] ?: SORT_FILTER.defaultOptionId
+        require(SORT_FILTER.options.any { it.id == sort }) { "Unknown 2chan sort" }
+        if (sort == SORT_CATALOG) {
+            require(request.pageToken == null) { "2chan catalog has a single page" }
+            val document = fetch(request.board.url + "futaba.php?mode=cat")
+            return ThreadSummaryPage(ThreadListParser.parseCatalog(document, request.board, id))
+        }
+        val page = request.pageToken?.let {
+            requireNotNull(it.toIntOrNull()?.takeIf { number -> number > 1 }) { "Invalid 2chan page token" }
+        } ?: 1
+        val summaries = getThreadSummaries(request.board, page)
+        return ThreadSummaryPage(summaries, if (summaries.isEmpty()) null else (page + 1).toString())
+    }
 
     override suspend fun getThread(summary: ThreadSummary): Thread = TODO("task 3")
 
