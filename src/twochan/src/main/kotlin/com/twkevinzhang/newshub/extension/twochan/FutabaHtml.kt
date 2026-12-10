@@ -2,6 +2,8 @@ package com.twkevinzhang.newshub.extension.twochan
 
 import com.twkevinzhang.extension_api.model.Paragraph
 import java.nio.charset.Charset
+import java.time.LocalDateTime
+import java.time.ZoneOffset
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
@@ -18,6 +20,7 @@ internal fun parseFutaba(bytes: ByteArray, url: String): Document =
     Jsoup.parse(String(bytes, FUTABA_CHARSET), url)
 
 private val UNTITLED = setOf("無念", "無題")
+private val BARE_URL = Regex("""https?://\S+""")
 
 /* Each selector is anchored to the post's own element so a reply never lends data to its thread. */
 internal fun Element.postTitle(): String? =
@@ -45,5 +48,19 @@ internal fun Element.textLines(): List<String> {
 
 internal fun Element.paragraphs(): List<Paragraph> =
     selectFirst("> blockquote")?.textLines().orEmpty().map { line ->
-        if (line.startsWith(">")) Paragraph.Quote(line) else Paragraph.Text(line)
+        when {
+            line.startsWith(">") -> Paragraph.Quote(line)
+            BARE_URL.matches(line) -> Paragraph.Link(line)
+            else -> Paragraph.Text(line)
+        }
     }
+
+private val POSTED_AT = Regex("""(\d{2})/(\d{2})/(\d{2})\(.\)(\d{2}):(\d{2}):(\d{2})""")
+private val SITE_ZONE = ZoneOffset.ofHours(9)
+
+internal fun Element.postedAt(): Long? {
+    val match = POSTED_AT.find(selectFirst("> span.cnw")?.text().orEmpty()) ?: return null
+    val (year, month, day, hour, minute, second) = match.destructured
+    return LocalDateTime.of(2000 + year.toInt(), month.toInt(), day.toInt(), hour.toInt(), minute.toInt(), second.toInt())
+        .toInstant(SITE_ZONE).toEpochMilli()
+}

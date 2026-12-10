@@ -102,7 +102,15 @@ class TwochanSource : SessionAwareSource {
         return ThreadSummaryPage(summaries, if (summaries.isEmpty()) null else (page + 1).toString())
     }
 
-    override suspend fun getThread(summary: ThreadSummary): Thread = TODO("task 3")
+    override suspend fun getThread(summary: ThreadSummary): Thread {
+        val url = threadUrl(summary)
+        val posts = QuoteResolver.resolve(ThreadParser.parse(fetch(url)))
+        return Thread(id = summary.id, url = url, title = summary.title, posts = posts)
+    }
+
+    override suspend fun getWebUrl(summary: ThreadSummary): String = threadUrl(summary)
+
+    private fun threadUrl(summary: ThreadSummary) = "${summary.boardUrl}res/${summary.id}.htm"
 
     private suspend fun fetch(url: String): Document = withContext(Dispatchers.IO) {
         client.newCall(Request.Builder().url(url).build()).execute().requireSourceSuccess().use {
