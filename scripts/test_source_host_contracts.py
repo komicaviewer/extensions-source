@@ -58,8 +58,8 @@ class SourceHostContractTest(unittest.TestCase):
         self.addCleanup(Path(handle.name).unlink)
         return Path(handle.name)
 
-    def test_inventory_covers_all_fourteen_catalog_sources(self) -> None:
-        self.assertEqual(14, len(self.contract["sources"]))
+    def test_inventory_covers_all_fifteen_catalog_sources(self) -> None:
+        self.assertEqual(15, len(self.contract["sources"]))
         self.assertEqual(
             set(self.contract["_catalogSources"]),
             {source["id"] for source in self.contract["sources"]},
