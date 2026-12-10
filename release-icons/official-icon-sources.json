@@ -72,6 +72,16 @@
       "pngFile": "ptt.png",
       "pngSha256": "c83534291b3e1f6e1fc6a85f54799bf878a6922d5892f058ff4f6df848c2412e",
       "conversion": "Original artwork preserved; ICO decoded to RGBA, 16px pixel icons enlarged to 128px with nearest-neighbor; SVG rasterized to 256px."
+    },
+    {
+      "module": "fivech",
+      "sourceUrl": "https://5ch.io/favicon.ico",
+      "retrievedOn": "2026-12-10",
+      "originalFile": "fivech.ico",
+      "originalSha256": "d28d01be0621bd48e281a1e0819a265b32af51ab2393e87c7387ab9d21933fdc",
+      "pngFile": "fivech.png",
+      "pngSha256": "58cb9f1cec9cff093195cbde5899ee0aa6555bbe2a2c9e30dc54ba08f46a0c16",
+      "conversion": "ICO decoded to PNG without cropping or recoloring."
     }
   ]
 }

@@ -536,6 +536,256 @@
           "evidence": ["src/ptt/src/main/kotlin/com/twkevinzhang/newshub/extension/ptt/PttSource.kt"]
         }
       }
+    },
+    {
+      "id": "com.twkevinzhang.newshub.extension.twochan",
+      "module": "twochan",
+      "namedCapabilities": [
+        "external_link",
+        "resource_read"
+      ],
+      "surfaces": {
+        "request": {
+          "exactHttpsHosts": [
+            "cgi.2chan.net",
+            "dat.2chan.net",
+            "dec.2chan.net",
+            "img.2chan.net",
+            "jun.2chan.net",
+            "may.2chan.net",
+            "nov.2chan.net",
+            "www.2chan.net",
+            "zip.2chan.net"
+          ],
+          "blockedHttpHosts": [],
+          "rules": [
+            {
+              "exactHttpsHosts": [
+                "cgi.2chan.net",
+                "dat.2chan.net",
+                "dec.2chan.net",
+                "img.2chan.net",
+                "jun.2chan.net",
+                "may.2chan.net",
+                "nov.2chan.net",
+                "www.2chan.net",
+                "zip.2chan.net"
+              ],
+              "methods": [
+                "GET"
+              ],
+              "pathPrefixes": [
+                "/"
+              ],
+              "credentialed": false
+            }
+          ],
+          "dynamicFromContent": false,
+          "evidence": [
+            "src/twochan/src/main/kotlin/com/twkevinzhang/newshub/extension/twochan/TwochanSource.kt"
+          ]
+        },
+        "resource": {
+          "exactHttpsHosts": [
+            "cgi.2chan.net",
+            "dat.2chan.net",
+            "dec.2chan.net",
+            "img.2chan.net",
+            "jun.2chan.net",
+            "may.2chan.net",
+            "nov.2chan.net",
+            "www.2chan.net",
+            "zip.2chan.net"
+          ],
+          "dynamicFromContent": true,
+          "evidence": [
+            "src/twochan/src/main/kotlin/com/twkevinzhang/newshub/extension/twochan/TwochanSource.kt"
+          ]
+        },
+        "external": {
+          "exactHttpsHosts": [
+            "cgi.2chan.net",
+            "dat.2chan.net",
+            "dec.2chan.net",
+            "img.2chan.net",
+            "jun.2chan.net",
+            "may.2chan.net",
+            "nov.2chan.net",
+            "www.2chan.net",
+            "zip.2chan.net"
+          ],
+          "dynamicFromContent": true,
+          "evidence": [
+            "src/twochan/src/main/kotlin/com/twkevinzhang/newshub/extension/twochan/TwochanSource.kt"
+          ]
+        },
+        "auth": {
+          "exactHttpsHosts": [],
+          "dynamicFromContent": false,
+          "evidence": [
+            "src/twochan/src/main/kotlin/com/twkevinzhang/newshub/extension/twochan/TwochanSource.kt"
+          ]
+        }
+      }
+    },
+    {
+      "id": "com.twkevinzhang.newshub.extension.fivech",
+      "module": "fivech",
+      "namedCapabilities": [
+        "external_link",
+        "resource_read"
+      ],
+      "surfaces": {
+        "request": {
+          "exactHttpsHosts": [
+            "ace.5ch.io",
+            "agree.5ch.io",
+            "asahi.5ch.io",
+            "eagle.5ch.io",
+            "egg.5ch.io",
+            "fate.5ch.io",
+            "greta.5ch.io",
+            "hayabusa9.5ch.io",
+            "headline.5ch.io",
+            "kes.5ch.io",
+            "kizuna.5ch.io",
+            "krsw.5ch.io",
+            "lavender.5ch.io",
+            "mao.5ch.io",
+            "medaka.5ch.io",
+            "menu.5ch.io",
+            "mercury.bbspink.com",
+            "mevius.5ch.io",
+            "mi.5ch.io",
+            "nhk2.5ch.io",
+            "nova.5ch.io",
+            "phoebe.bbspink.com",
+            "pug.5ch.io",
+            "rio2016.5ch.io",
+            "sora.5ch.io",
+            "tanuki.5ch.io"
+          ],
+          "blockedHttpHosts": [],
+          "rules": [
+            {
+              "exactHttpsHosts": [
+                "ace.5ch.io",
+                "agree.5ch.io",
+                "asahi.5ch.io",
+                "eagle.5ch.io",
+                "egg.5ch.io",
+                "fate.5ch.io",
+                "greta.5ch.io",
+                "hayabusa9.5ch.io",
+                "headline.5ch.io",
+                "kes.5ch.io",
+                "kizuna.5ch.io",
+                "krsw.5ch.io",
+                "lavender.5ch.io",
+                "mao.5ch.io",
+                "medaka.5ch.io",
+                "menu.5ch.io",
+                "mercury.bbspink.com",
+                "mevius.5ch.io",
+                "mi.5ch.io",
+                "nhk2.5ch.io",
+                "nova.5ch.io",
+                "phoebe.bbspink.com",
+                "pug.5ch.io",
+                "rio2016.5ch.io",
+                "sora.5ch.io",
+                "tanuki.5ch.io"
+              ],
+              "methods": [
+                "GET"
+              ],
+              "pathPrefixes": [
+                "/"
+              ],
+              "credentialed": false
+            }
+          ],
+          "dynamicFromContent": false,
+          "evidence": [
+            "src/fivech/src/main/kotlin/com/twkevinzhang/newshub/extension/fivech/FivechSource.kt"
+          ]
+        },
+        "resource": {
+          "exactHttpsHosts": [
+            "ace.5ch.io",
+            "agree.5ch.io",
+            "asahi.5ch.io",
+            "eagle.5ch.io",
+            "egg.5ch.io",
+            "fate.5ch.io",
+            "greta.5ch.io",
+            "hayabusa9.5ch.io",
+            "headline.5ch.io",
+            "kes.5ch.io",
+            "kizuna.5ch.io",
+            "krsw.5ch.io",
+            "lavender.5ch.io",
+            "mao.5ch.io",
+            "medaka.5ch.io",
+            "menu.5ch.io",
+            "mercury.bbspink.com",
+            "mevius.5ch.io",
+            "mi.5ch.io",
+            "nhk2.5ch.io",
+            "nova.5ch.io",
+            "phoebe.bbspink.com",
+            "pug.5ch.io",
+            "rio2016.5ch.io",
+            "sora.5ch.io",
+            "tanuki.5ch.io"
+          ],
+          "dynamicFromContent": true,
+          "evidence": [
+            "src/fivech/src/main/kotlin/com/twkevinzhang/newshub/extension/fivech/FivechSource.kt"
+          ]
+        },
+        "external": {
+          "exactHttpsHosts": [
+            "ace.5ch.io",
+            "agree.5ch.io",
+            "asahi.5ch.io",
+            "eagle.5ch.io",
+            "egg.5ch.io",
+            "fate.5ch.io",
+            "greta.5ch.io",
+            "hayabusa9.5ch.io",
+            "headline.5ch.io",
+            "kes.5ch.io",
+            "kizuna.5ch.io",
+            "krsw.5ch.io",
+            "lavender.5ch.io",
+            "mao.5ch.io",
+            "medaka.5ch.io",
+            "menu.5ch.io",
+            "mercury.bbspink.com",
+            "mevius.5ch.io",
+            "mi.5ch.io",
+            "nhk2.5ch.io",
+            "nova.5ch.io",
+            "phoebe.bbspink.com",
+            "pug.5ch.io",
+            "rio2016.5ch.io",
+            "sora.5ch.io",
+            "tanuki.5ch.io"
+          ],
+          "dynamicFromContent": true,
+          "evidence": [
+            "src/fivech/src/main/kotlin/com/twkevinzhang/newshub/extension/fivech/FivechSource.kt"
+          ]
+        },
+        "auth": {
+          "exactHttpsHosts": [],
+          "dynamicFromContent": false,
+          "evidence": [
+            "src/fivech/src/main/kotlin/com/twkevinzhang/newshub/extension/fivech/FivechSource.kt"
+          ]
+        }
+      }
     }
   ]
 }

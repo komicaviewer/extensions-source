@@ -4,7 +4,7 @@
 
 ## 架構
 
-目前 release 包含八個可安裝 APK 與十四個 Sources。每個 Source 都在自己的 Android isolated-process service 中執行。Extension APK 不宣告任何 permission；network 與 authentication capabilities 由 NewsHub host 透過 Source-scoped Binder broker 提供。
+目前 release 包含十個可安裝 APK 與十六個 Sources。每個 Source 都在自己的 Android isolated-process service 中執行。Extension APK 不宣告任何 permission；network 與 authentication capabilities 由 NewsHub host 透過 Source-scoped Binder broker 提供。
 
 [`release-catalog.json`](release-catalog.json) 是發布流程的唯一事實來源，包含每個 Source 的 module、ID、class、test task、所屬 APK、Gradle build task、APK output、package、build-only release metadata、artifact filename 與 producer-side icon asset。
 
@@ -27,6 +27,8 @@ eyny-source ──────→ eyny.apk（1 個 Source）
 mobile01 ─────────→ mobile01.apk（1 個 Source）
 nmbxd ────────────→ nmbxd.apk（1 個 Source）
 ptt ──────────────→ ptt.apk（1 個 Source）
+twochan ──────────→ twochan.apk（1 個 Source）
+fivech ───────────→ fivech.apk（1 個 Source）
 ```
 
 | Module | 類型 | 職責 |
@@ -49,6 +51,8 @@ ptt ──────────────→ ptt.apk（1 個 Source）
 | `src/mobile01` | Android application | Mobile01 isolated Source service |
 | `src/nmbxd` | Android application | X岛 isolated Source service，可選 WebCookie 登入 |
 | `src/ptt` | Android application | PTT isolated Source service |
+| `src/twochan` | Android application | 2chan（ふたば）isolated Source service |
+| `src/fivech` | Android application | 5ch／BBSPINK isolated Source service |
 
 Parser 直接使用 `extension-api` models。不使用共用 Komica parser，也沒有中間層 `KPost`／`KParagraph` model；各網站專屬 parsing code 保留在對應 Source library。
 
@@ -90,6 +94,18 @@ Protocol v2 的 runtime descriptor 由 `IsolatedSourceService` 在執行時從 `
 4. 在該 module 的一般 `test` source set 加入 parser 與 request tests。
 5. 在 `release-catalog.json` 登記 Source 與所屬 release data。不得在 build configuration 或 validator code 另建 Source/APK 清單；publishing、Gradle、output、metadata 與 icon 資訊都必須由 catalog 衍生。
 6. 執行 `python3 scripts/release_catalog.py validate` 與 `python3 scripts/validate_source_manifests.py`。驗證器會拒絕 metadata/service mismatch、permissions、重複 ID/class、缺少 assets/projects，以及未登記到 catalog 的 Gradle modules。
+
+## 在測試機安裝 dev extension
+
+NewsHub dev App（`com.twkevinzhang.newshub.debug`）只載入以 `-PnewshubEnv=dev` 建置的 extension。未帶此參數時預設為 `prod`，`Debug` build 也一樣，dev App 會以 `Source service must require …debug.permission.BIND_EXTENSION` 拒絕載入。
+
+```bash
+./gradlew -PnewshubEnv=dev :src:<套件>:installDebug
+```
+
+`<套件>` 是 APK 套件的目錄名稱，例如 `komica`、`gamer`。使用 Android Studio Run 時，在 Settings → Build, Execution, Deployment → Compiler → Command-line Options 加上 `-PnewshubEnv=dev`。
+
+只需使用已發布的 dev 版本時，直接從 dev App 的套件市集安裝。
 
 ## 建置
 
