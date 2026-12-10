@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application
+        android:icon="@drawable/ic_launcher"
+        android:label="${extName}"
+        android:roundIcon="@drawable/ic_launcher">
+        <service
+            android:name=".FivechExtensionService"
+            android:exported="true"
+            android:isolatedProcess="true"
+            android:permission="${newshubBindPermission}"
+            android:process=":source_fivech">
+            <intent-filter><action android:name="com.twkevinzhang.newshub.extension.SERVICE" /></intent-filter>
+            <meta-data android:name="newshub.extension.protocol" android:value="5" />
+            <meta-data android:name="newshub.extension.source_id" android:value="com.twkevinzhang.newshub.extension.fivech" />
+            <meta-data android:name="newshub.extension.source_name" android:value="5ch" />
+            <meta-data android:name="newshub.extension.source_lang" android:value="ja" />
+            <meta-data android:name="newshub.extension.source_base_url" android:value="https://5ch.io" />
+        </service>
+    </application>
+</manifest>

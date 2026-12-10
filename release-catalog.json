@@ -362,6 +362,63 @@
           "policyHash": "f2ea1a8d46ee6a1b5de82b0491171aced404587827727be5746bb19de0ad2a16"
         }
       ]
+    },
+    {
+      "module": "fivech",
+      "gradleProject": ":src:fivech",
+      "assembleTask": ":src:fivech:assembleRelease",
+      "apkOutput": "src/fivech/build/outputs/apk/release/fivech-release-unsigned.apk",
+      "artifactName": "newshub-fivech-v{versionName}.apk",
+      "package": "com.twkevinzhang.newshub.extension.fivech",
+      "metadata": "release-metadata/fivech.json",
+      "icon": {
+        "source": "release-icons/fivech.png",
+        "name": "com.twkevinzhang.newshub.extension.fivech.png"
+      },
+      "sources": [
+        {
+          "module": "fivech",
+          "testTask": ":src:fivech:testDebugUnitTest",
+          "id": "com.twkevinzhang.newshub.extension.fivech",
+          "className": "com.twkevinzhang.newshub.extension.fivech.FivechSource",
+          "service": "com.twkevinzhang.newshub.extension.fivech.FivechExtensionService",
+          "protocol": 5,
+          "policyVersion": 2,
+          "exactHosts": [
+            "ace.5ch.io",
+            "agree.5ch.io",
+            "asahi.5ch.io",
+            "eagle.5ch.io",
+            "egg.5ch.io",
+            "fate.5ch.io",
+            "greta.5ch.io",
+            "hayabusa9.5ch.io",
+            "headline.5ch.io",
+            "kes.5ch.io",
+            "kizuna.5ch.io",
+            "krsw.5ch.io",
+            "lavender.5ch.io",
+            "mao.5ch.io",
+            "medaka.5ch.io",
+            "menu.5ch.io",
+            "mercury.bbspink.com",
+            "mevius.5ch.io",
+            "mi.5ch.io",
+            "nhk2.5ch.io",
+            "nova.5ch.io",
+            "phoebe.bbspink.com",
+            "pug.5ch.io",
+            "rio2016.5ch.io",
+            "sora.5ch.io",
+            "tanuki.5ch.io"
+          ],
+          "namedCapabilities": [
+            "external_link",
+            "resource_read"
+          ],
+          "policyHash": "93e7d1d7848f77df75ca209bb38804b727252608c9a1b5edd2a36ae9728208f8"
+        }
+      ]
     }
   ]
 }

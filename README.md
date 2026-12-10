@@ -4,7 +4,7 @@
 
 ## 架構
 
-目前 release 包含九個可安裝 APK 與十五個 Sources。每個 Source 都在自己的 Android isolated-process service 中執行。Extension APK 不宣告任何 permission；network 與 authentication capabilities 由 NewsHub host 透過 Source-scoped Binder broker 提供。
+目前 release 包含十個可安裝 APK 與十六個 Sources。每個 Source 都在自己的 Android isolated-process service 中執行。Extension APK 不宣告任何 permission；network 與 authentication capabilities 由 NewsHub host 透過 Source-scoped Binder broker 提供。
 
 [`release-catalog.json`](release-catalog.json) 是發布流程的唯一事實來源，包含每個 Source 的 module、ID、class、test task、所屬 APK、Gradle build task、APK output、package、build-only release metadata、artifact filename 與 producer-side icon asset。
 
@@ -28,6 +28,7 @@ mobile01 ─────────→ mobile01.apk（1 個 Source）
 nmbxd ────────────→ nmbxd.apk（1 個 Source）
 ptt ──────────────→ ptt.apk（1 個 Source）
 twochan ──────────→ twochan.apk（1 個 Source）
+fivech ───────────→ fivech.apk（1 個 Source）
 ```
 
 | Module | 類型 | 職責 |
@@ -51,6 +52,7 @@ twochan ──────────→ twochan.apk（1 個 Source）
 | `src/nmbxd` | Android application | X岛 isolated Source service，可選 WebCookie 登入 |
 | `src/ptt` | Android application | PTT isolated Source service |
 | `src/twochan` | Android application | 2chan（ふたば）isolated Source service |
+| `src/fivech` | Android application | 5ch／BBSPINK isolated Source service |
 
 Parser 直接使用 `extension-api` models。不使用共用 Komica parser，也沒有中間層 `KPost`／`KParagraph` model；各網站專屬 parsing code 保留在對應 Source library。
 
