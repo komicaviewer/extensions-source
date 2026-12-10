@@ -49,7 +49,8 @@ internal fun Element.textLines(): List<String> {
 internal fun Element.paragraphs(): List<Paragraph> =
     selectFirst("> blockquote")?.textLines().orEmpty().map { line ->
         when {
-            line.startsWith(">") -> Paragraph.Quote(line)
+            // The host draws its own ">" before a quote, so one level is dropped here.
+            line.startsWith(">") -> Paragraph.Quote(line.removePrefix(">").trim())
             BARE_URL.matches(line) -> Paragraph.Link(line)
             else -> Paragraph.Text(line)
         }

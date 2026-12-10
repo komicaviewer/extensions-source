@@ -17,7 +17,7 @@ internal object QuoteResolver {
             val targets = HashSet<String>()
             val content = post.content.flatMap { paragraph ->
                 if (paragraph !is Paragraph.Quote) return@flatMap listOf(paragraph)
-                val quoted = paragraph.content.removePrefix(">").trim()
+                val quoted = paragraph.content.trim()
                 val number = POST_NUMBER.matchEntire(quoted)?.groupValues?.get(1)
                 val target = if (number != null) number.takeIf { it in seen } else quotable[quoted]
                 if (target != null && targets.add(target)) {
@@ -35,7 +35,7 @@ internal object QuoteResolver {
 
     private fun Paragraph.quotableText(): String? = when (this) {
         is Paragraph.Text -> content.trim()
-        is Paragraph.Quote -> content.trim()
+        is Paragraph.Quote -> ">${content.trim()}" // the line as the site showed it
         is Paragraph.Link -> content
         is Paragraph.ImageInfo -> raw.substringAfterLast('/')
         is Paragraph.VideoInfo -> url.substringAfterLast('/')

@@ -42,7 +42,7 @@ class ThreadParserTest {
             ),
             posts[0].content,
         )
-        assertEquals(listOf(Paragraph.Text("い"), Paragraph.Quote(">あ")), posts[1].content)
+        assertEquals(listOf(Paragraph.Text("い"), Paragraph.Quote("あ")), posts[1].content)
         assertEquals(Paragraph.VideoInfo("https://may.2chan.net/b/src/3.webm"), posts[2].content.first())
         assertEquals(emptyList<Any>(), posts.flatMap { it.comments })
     }

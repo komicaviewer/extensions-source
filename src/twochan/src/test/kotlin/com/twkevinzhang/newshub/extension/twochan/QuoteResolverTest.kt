@@ -17,31 +17,31 @@ class QuoteResolverTest {
 
     @Test
     fun matchesTheNearestEarlierLine() {
-        assertEquals(listOf(ReplyTo("2"), Quote(">あ")), resolveLast(first, post("2", Text("あ")), post("3", Quote(">あ"))))
+        assertEquals(listOf(ReplyTo("2"), Quote("あ")), resolveLast(first, post("2", Text("あ")), post("3", Quote("あ"))))
     }
 
     @Test
     fun nestedQuoteTargetsThePostThatQuoted() {
-        assertEquals(listOf(ReplyTo("2"), Quote(">>あ")), resolveLast(first, post("2", Quote(">あ")), post("3", Quote(">>あ"))))
+        assertEquals(listOf(ReplyTo("2"), Quote(">あ")), resolveLast(first, post("2", Quote("あ")), post("3", Quote(">あ"))))
     }
 
     @Test
     fun matchesPostNumberAndFileName() {
-        assertEquals(listOf(ReplyTo("1"), Quote(">No.1")), resolveLast(first, post("2", Quote(">No.1"))))
-        assertEquals(listOf(ReplyTo("1"), Quote("> 1.jpg")), resolveLast(first, post("2", Quote("> 1.jpg"))))
+        assertEquals(listOf(ReplyTo("1"), Quote("No.1")), resolveLast(first, post("2", Quote("No.1"))))
+        assertEquals(listOf(ReplyTo("1"), Quote("1.jpg")), resolveLast(first, post("2", Quote("1.jpg"))))
     }
 
     @Test
     fun unmatchedQuoteStaysPlain() {
-        assertEquals(listOf(Quote(">無此行"), Quote(">No.99")), resolveLast(first, post("2", Quote(">無此行"), Quote(">No.99"))))
-        assertEquals(listOf(Quote(">い"), Text("い")), resolveLast(first, post("2", Quote(">い"), Text("い"))))
+        assertEquals(listOf(Quote("無此行"), Quote("No.99")), resolveLast(first, post("2", Quote("無此行"), Quote("No.99"))))
+        assertEquals(listOf(Quote("い"), Text("い")), resolveLast(first, post("2", Quote("い"), Text("い"))))
     }
 
     @Test
     fun oneReplyMarkerPerTarget() {
         assertEquals(
-            listOf(ReplyTo("1"), Quote(">あ"), Quote(">No.1")),
-            resolveLast(first, post("2", Quote(">あ"), Quote(">No.1"))),
+            listOf(ReplyTo("1"), Quote("あ"), Quote("No.1")),
+            resolveLast(first, post("2", Quote("あ"), Quote("No.1"))),
         )
     }
 }
