@@ -83,4 +83,18 @@ class FivechSourceTest {
         assertEquals(thread.id, site.source.getWebUrl(thread))
         assertEquals(emptyList<String>(), site.requests)
     }
+
+    @Test
+    fun headlineThreadsReadTheOriginalThread() = runBlocking {
+        val dat = "https://headline.5ch.io/bbyall/dat/1796897482.dat"
+        val originalDat = "https://mi.5ch.io/news4vip/dat/1796897482.dat"
+        val pointer = "a<>m<>d<> digest <>題\n★<><>d<> つづきはこちらです <br> " +
+            "https://mi.5ch.io/test/read.cgi/news4vip/1796897482/ <br> <>\n"
+        val headline = summary("https://headline.5ch.io/test/read.cgi/bbyall/1796897482/")
+        val full = FakeSite(mapOf(dat to pointer, originalDat to LINE.repeat(3))).source.getThread(headline)
+        assertEquals(3, full.posts.size)
+        assertEquals(headline.id, full.id)
+        // The original is gone from both dat and oyster: the digest is all that is left.
+        assertEquals(2, FakeSite(mapOf(dat to pointer)).source.getThread(headline).posts.size)
+    }
 }

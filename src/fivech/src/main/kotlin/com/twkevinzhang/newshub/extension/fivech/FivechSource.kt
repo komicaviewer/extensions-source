@@ -82,7 +82,7 @@ class FivechSource : SessionAwareSource {
 
     override suspend fun getThread(summary: ThreadSummary): Thread {
         val url = currentDomain(summary.id)
-        val thread = DatParser.parse(fetchDat(url))
+        val thread = DatParser.parse(fetchFullDat(url))
         return Thread(id = summary.id, url = url, title = thread.title ?: summary.title, posts = thread.posts)
     }
 
@@ -94,6 +94,19 @@ class FivechSource : SessionAwareSource {
         if (uri.host != HEADLINE_HOST) return url
         // Headline boards are digests: their threads have a dat but no page, only a pointer to the original.
         return originalThreadUrl(fetchDat(url)) ?: "https://$HEADLINE_HOST/${address(uri).first}/"
+    }
+
+    /** The dat holding every reply: a headline thread's own dat only quotes the original. */
+    private suspend fun fetchFullDat(threadUrl: String): String {
+        val dat = fetchDat(threadUrl)
+        if (URI(threadUrl).host != HEADLINE_HOST) return dat
+        val original = originalThreadUrl(dat) ?: return dat
+        return try {
+            fetchDat(original)
+        } catch (error: SourceSiteUnavailableException) {
+            if (error.statusCode != 404) throw error
+            dat
+        }
     }
 
     private fun originalThreadUrl(dat: String): String? =
