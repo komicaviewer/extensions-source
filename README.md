@@ -91,6 +91,18 @@ Protocol v2 的 runtime descriptor 由 `IsolatedSourceService` 在執行時從 `
 5. 在 `release-catalog.json` 登記 Source 與所屬 release data。不得在 build configuration 或 validator code 另建 Source/APK 清單；publishing、Gradle、output、metadata 與 icon 資訊都必須由 catalog 衍生。
 6. 執行 `python3 scripts/release_catalog.py validate` 與 `python3 scripts/validate_source_manifests.py`。驗證器會拒絕 metadata/service mismatch、permissions、重複 ID/class、缺少 assets/projects，以及未登記到 catalog 的 Gradle modules。
 
+## 在測試機安裝 dev extension
+
+NewsHub dev App（`com.twkevinzhang.newshub.debug`）只載入以 `-PnewshubEnv=dev` 建置的 extension。未帶此參數時預設為 `prod`，`Debug` build 也一樣，dev App 會以 `Source service must require …debug.permission.BIND_EXTENSION` 拒絕載入。
+
+```bash
+./gradlew -PnewshubEnv=dev :src:<套件>:installDebug
+```
+
+`<套件>` 是 APK 套件的目錄名稱，例如 `komica`、`gamer`。使用 Android Studio Run 時，在 Settings → Build, Execution, Deployment → Compiler → Command-line Options 加上 `-PnewshubEnv=dev`。
+
+只需使用已發布的 dev 版本時，直接從 dev App 的套件市集安裝。
+
 ## 建置
 
 ```bash
