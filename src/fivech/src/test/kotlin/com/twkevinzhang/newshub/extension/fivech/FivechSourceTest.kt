@@ -69,4 +69,18 @@ class FivechSourceTest {
         assertEquals(451, error.statusCode)
         assertEquals(listOf(DAT), site.requests)
     }
+
+    @Test
+    fun headlineThreadsOpenTheOriginalThreadOnTheWeb() = runBlocking {
+        val headline = summary("https://headline.5ch.io/test/read.cgi/bbyall/1796897482/")
+        val original = "https://mi.5ch.io/test/read.cgi/news4vip/1796897482/"
+        val dat = "https://headline.5ch.io/bbyall/dat/1796897482.dat"
+        val pointer = "a<>m<>d<> body <>題\n★<><>d<> つづきはこちらです <br> $original <br> <>\n"
+        assertEquals(original, FakeSite(mapOf(dat to pointer)).source.getWebUrl(headline))
+        // Announcements carry no original thread, so the board page is the only page there is.
+        assertEquals("https://headline.5ch.io/bbyall/", FakeSite(mapOf(dat to LINE)).source.getWebUrl(headline))
+        val site = FakeSite(emptyMap())
+        assertEquals(thread.id, site.source.getWebUrl(thread))
+        assertEquals(emptyList<String>(), site.requests)
+    }
 }

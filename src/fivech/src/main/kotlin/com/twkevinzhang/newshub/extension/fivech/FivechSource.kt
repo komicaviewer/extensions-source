@@ -26,6 +26,8 @@ import okhttp3.Request
 
 private const val MENU_URL = "https://menu.5ch.io/bbsmenu.json"
 private const val PAGE_SIZE = 30
+private const val HEADLINE_HOST = "headline.5ch.io"
+private val ORIGINAL_THREAD = Regex("""つづきはこちらです\s*<br>\s*(https://[a-z0-9.]+/test/read\.cgi/\w+/\d+/)""")
 
 class FivechSource : SessionAwareSource {
     private lateinit var client: OkHttpClient
@@ -80,26 +82,42 @@ class FivechSource : SessionAwareSource {
 
     override suspend fun getThread(summary: ThreadSummary): Thread {
         val url = currentDomain(summary.id)
-        // https://{host}/test/read.cgi/{board}/{key}/
+        val thread = DatParser.parse(fetchDat(url))
+        return Thread(id = summary.id, url = url, title = thread.title ?: summary.title, posts = thread.posts)
+    }
+
+    override suspend fun getBoardWebUrl(board: Board): String = currentDomain(board.url)
+
+    override suspend fun getWebUrl(summary: ThreadSummary): String {
+        val url = currentDomain(summary.id)
         val uri = URI(url)
+        if (uri.host != HEADLINE_HOST) return url
+        // Headline boards are digests: their threads have a dat but no page, only a pointer to the original.
+        return originalThreadUrl(fetchDat(url)) ?: "https://$HEADLINE_HOST/${address(uri).first}/"
+    }
+
+    private fun originalThreadUrl(dat: String): String? =
+        ORIGINAL_THREAD.find(dat)?.groupValues?.get(1)?.takeIf { URI(it).host in ALLOWED_HOSTS }
+
+    /** Board name and thread key of https://{host}/test/read.cgi/{board}/{key}/. */
+    private fun address(uri: URI): Pair<String, String> {
         val segments = uri.path.split('/').filter { it.isNotEmpty() }
         require(segments.size >= 4 && segments[1] == "read.cgi") { "Not a 5ch thread address" }
-        val (boardName, key) = segments[2] to segments[3]
+        return segments[2] to segments[3]
+    }
+
+    private suspend fun fetchDat(threadUrl: String): String {
+        val uri = URI(threadUrl)
+        val (boardName, key) = address(uri)
         val base = "https://${uri.host}/$boardName"
-        val dat = try {
+        return try {
             fetch("$base/dat/$key.dat")
         } catch (error: SourceSiteUnavailableException) {
             if (error.statusCode != 404) throw error
             // Threads that have dropped off the board move to the archive.
             fetch("$base/oyster/${key.take(4)}/$key.dat")
         }
-        val thread = DatParser.parse(dat)
-        return Thread(id = summary.id, url = url, title = thread.title ?: summary.title, posts = thread.posts)
     }
-
-    override suspend fun getBoardWebUrl(board: Board): String = currentDomain(board.url)
-
-    override suspend fun getWebUrl(summary: ThreadSummary): String = currentDomain(summary.id)
 
     private suspend fun menu(epoch: String?, refresh: Boolean): CatalogSnapshot<List<Category>> =
         menuCache.get(epoch, refresh) {
